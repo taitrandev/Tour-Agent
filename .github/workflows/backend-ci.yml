@@ -16,6 +16,12 @@ permissions:
   id-token: write  # Bắt buộc để xin JWT từ GitHub OIDC provider
   contents: read   # Đọc source code
 
+# concurrency chống chạy song song, các lần chạy cùng ref sẽ xếp hàng theo thứ tự
+# Quy tắc: mỗi group chỉ giữ 1 run đang chạy + 1 run chờ mới nhất; các run chờ cũ hơn bị hủy
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
