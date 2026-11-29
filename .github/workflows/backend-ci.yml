@@ -34,7 +34,11 @@ jobs:
         with:
           dotnet-version: '10.0.x'
           cache: true
-          cache-dependency-path: '**/TourAgent.slnx'
+          # Key cache dựa trên .csproj (nơi khai báo NuGet package) và Directory.Build.props,
+          # vì .slnx chỉ liệt kê project nên không đổi khi thêm/sửa package
+          cache-dependency-path: |
+            dotnet-backend-core-main/**/*.csproj
+            dotnet-backend-core-main/Directory.Build.props
 
       - name: Restore dependencies
         run: dotnet restore dotnet-backend-core-main/TourAgent.slnx
