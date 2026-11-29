@@ -11,10 +11,10 @@ on:
     paths:
       - 'dotnet-backend-core-main/**'
 
-# Yêu cầu bắt buộc để GitHub cấp token OIDC
+# Quyền mặc định tối thiểu (Least Privilege) cho toàn workflow: chỉ đọc source code
+# Job nào cần id-token: write (OIDC Azure) sẽ tự khai báo riêng ở cấp job
 permissions:
-  id-token: write  # Bắt buộc để xin JWT từ GitHub OIDC provider
-  contents: read   # Đọc source code
+  contents: read
 
 # concurrency chống chạy song song, các lần chạy cùng ref sẽ xếp hàng theo thứ tự
 # Quy tắc: mỗi group chỉ giữ 1 run đang chạy + 1 run chờ mới nhất; các run chờ cũ hơn bị hủy
@@ -25,6 +25,7 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    # permission được thừa hưởng từ cấp workflow, là read
     steps:
       - uses: actions/checkout@v4
 
@@ -47,6 +48,11 @@ jobs:
   docker-build-and-push:
     needs: build-and-test
     runs-on: ubuntu-latest
+    # Cần id-token: write để xin JWT OIDC login Azure (bước push ACR trên main)
+    permissions:
+      id-token: write
+      contents: read
+
     steps:
       - uses: actions/checkout@v4
 
@@ -95,6 +101,10 @@ jobs:
     needs: docker-build-and-push
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    # Job này không checkout code nên chỉ cần id-token: write để login Azure qua OIDC
+    permissions:
+      id-token: write
+      
     steps:
       - name: Azure Login via OIDC
         uses: azure/login@v2
