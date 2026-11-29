@@ -1,4 +1,4 @@
-name: Backend CI & Artifact Build
+name: Backend CI & Deploy
 
 on:
   push:
@@ -10,6 +10,7 @@ on:
     branches: [ main ]
     paths:
       - 'dotnet-backend-core-main/**'
+      - '.github/workflows/backend-ci.yml'
 
 # Quyền mặc định tối thiểu (Least Privilege) cho toàn workflow: chỉ đọc source code
 # Job nào cần id-token: write (OIDC Azure) sẽ tự khai báo riêng ở cấp job
