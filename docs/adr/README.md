@@ -21,6 +21,7 @@
 | [**0010**](0010-centralized-frontend-api-routes.md) | **Centralized Frontend API Routing Contract (Zero Hardcoded URLs)** | `Frontend`, `Constants`, `Routing` | Accepted | 2026-11-24 | Tập trung 100% API endpoints vào `API_ROUTES` theo Domain Namespace; Cấm tuyệt đối URL hardcoded. |
 | [**0011**](0011-facade-pattern-volatile-ui-libraries.md) | **Facade Pattern for Volatile Third-Party UI Libraries (`notify`)** | `Frontend`, `Lib`, `UI Isolation` | Accepted | 2026-11-24 | Bọc thư viện `sonner` qua Facade `notify.tsx` với project-owned types; Chống Leaky Abstraction. |
 | [**0012**](0012-docker-layer-caching-github-actions-gha.md) | **Docker Layer Caching via BuildKit GHA Backend & Dual-Scope** | `CI/CD`, `GitHub Actions`, `Docker` | Accepted | 2026-11-25 | Tối ưu Docker layer cache bằng BuildKit `type=gha,mode=max` phân tách Dual-Scope (`backend`/`frontend`). |
+| [**0013**](0013-built-in-sse-for-ai-streaming.md) | **Built-in Server-Sent Events (TypedResults.ServerSentEvents)** | `TourAgent.Api`, `Streaming`, `Frontend` | Accepted | 2026-11-30 | Dùng `TypedResults.ServerSentEvents` của .NET 10 cho endpoint SSE thay vì MVC `IAsyncEnumerable` + `[Produces]` (tránh lỗi 406). |
 
 ---
 

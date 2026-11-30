@@ -11,13 +11,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
-// 2. Đăng ký Controllers đầy đủ kèm hỗ trợ camelCase chuẩn REST và không phân biệt hoa thường
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
-    {
-        options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
-        options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
-    });
+// 2. Đăng ký Controllers. JSON mặc định của ASP.NET Core (JsonSerializerDefaults.Web) đã là camelCase
+// và không phân biệt hoa thường, nên không cần cấu hình thêm (ADR-0005).
+builder.Services.AddControllers();
 
 // 2.1 Cấu hình CORS cho phép Frontend SPA kết nối linh hoạt theo môi trường
 var envOrigins = Environment.GetEnvironmentVariable("CORS_ALLOWED_ORIGINS")?

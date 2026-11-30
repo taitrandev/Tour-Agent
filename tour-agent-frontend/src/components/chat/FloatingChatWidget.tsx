@@ -12,7 +12,9 @@ import {
 } from 'lucide-react';
 import { marked } from 'marked';
 import type { ChatMessage, ChatRequest } from '../../types/agent';
-import { streamChatMessage } from '../../api/agentApi';
+import { streamChatMessage, getActiveLlmInfo } from '../../api/agentApi';
+import type { ActiveLlmInfo } from '../../api/agentApi';
+import { notify } from '../../lib/notify';
 import type { TourSummary } from '../../types/tour';
 
 interface FloatingChatWidgetProps {
@@ -39,6 +41,19 @@ export const FloatingChatWidget: React.FC<FloatingChatWidgetProps> = ({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
+  const [llmInfo, setLlmInfo] = useState<ActiveLlmInfo | null>(null);
+
+  // Tải model LLM thật từ /llm-setting mỗi khi mở widget (không hardcode tên model)
+  useEffect(() => {
+    if (!isOpen) return;
+    getActiveLlmInfo()
+      .then(setLlmInfo)
+      .catch((err) => {
+        console.error('Không tải được cấu hình LLM:', err);
+        setLlmInfo(null);
+      });
+  }, [isOpen]);
+
   // Khởi tạo tin nhắn chào mừng ban đầu
   useEffect(() => {
     if (messages.length === 0) {
@@ -47,7 +62,7 @@ export const FloatingChatWidget: React.FC<FloatingChatWidgetProps> = ({
           id: 'welcome-1',
           role: 'assistant',
           content:
-            'Xin chào! Tôi là **AI Consultant** của TourAgent, được vận hành bởi mô hình DeepSeek V3 với cơ chế tự hành tra cứu CSDL thực tế. Tôi có thể giúp gì cho chuyến du lịch sắp tới của bạn?',
+            'Xin chào! Tôi là **AI Consultant** của TourAgent, với cơ chế tự hành tra cứu CSDL thực tế. Tôi có thể giúp gì cho chuyến du lịch sắp tới của bạn?',
           timestamp: new Date(),
         },
       ]);
@@ -180,12 +195,17 @@ export const FloatingChatWidget: React.FC<FloatingChatWidgetProps> = ({
               )
             );
           } else if (event.eventType === 'completed') {
+            // Backend có thể gửi toàn bộ câu trả lời trong event 'completed' (không stream từng token)
+            if (!accumulatedText && event.content) {
+              accumulatedText = event.content;
+            }
             const latency = Date.now() - startTime;
             setMessages((prev) =>
               prev.map((msg) =>
                 msg.id === botMsgId
                   ? {
                       ...msg,
+                      content: accumulatedText,
                       isStreaming: false,
                       activeTool: null,
                       latencyMs: latency,
@@ -203,7 +223,22 @@ export const FloatingChatWidget: React.FC<FloatingChatWidgetProps> = ({
       if (err instanceof Error && err.name === 'AbortError') {
         console.log('Stream đã được người dùng dừng.');
       } else {
+        // Hiển thị lỗi thật, không giả lập câu trả lời
         console.error('Lỗi khi streaming:', err);
+        const errorMessage = err instanceof Error ? err.message : 'Lỗi không xác định';
+        notify.error('Không thể kết nối AI tư vấn', { description: errorMessage });
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === botMsgId
+              ? {
+                  ...msg,
+                  content: `⚠️ **Lỗi:** ${errorMessage}`,
+                  isStreaming: false,
+                  activeTool: null,
+                }
+              : msg
+          )
+        );
       }
     } finally {
       setIsStreaming(false);
@@ -245,7 +280,7 @@ export const FloatingChatWidget: React.FC<FloatingChatWidgetProps> = ({
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             </div>
             <span className="text-[10px] font-mono text-cyan-300 uppercase">
-              DeepSeek-V3 • Multi-Turn Tools
+              {llmInfo ? `${llmInfo.model} • Multi-Turn Tools` : 'Multi-Turn Tools'}
             </span>
           </div>
         </div>
@@ -358,7 +393,7 @@ export const FloatingChatWidget: React.FC<FloatingChatWidgetProps> = ({
                     <span>•</span>
                     <span>{msg.latencyMs}ms</span>
                     <span>•</span>
-                    <span>DeepSeek V3</span>
+                    {llmInfo && <span>{llmInfo.model}</span>}
                   </div>
                 )}
               </div>

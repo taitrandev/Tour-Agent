@@ -63,12 +63,12 @@ public sealed class AgentController : ControllerBase
     /// </summary>
     /// <param name="request">Nội dung câu hỏi và ngữ cảnh tour của khách.</param>
     /// <param name="cancellationToken">Token hủy bỏ tác vụ HTTP.</param>
-    /// <returns>Luồng bất đồng bộ phát ra các sự kiện AgentStreamEvent.</returns>
+    /// <returns>Kết quả SSE (text/event-stream) phát ra các sự kiện AgentStreamEvent dạng "data: {json}".</returns>
     [HttpPost("chat/stream")]
-    [Produces("text/event-stream")]
-    public async IAsyncEnumerable<AgentStreamEvent> StreamChatAsync(
+    [ProducesResponseType<AgentStreamEvent>(StatusCodes.Status200OK, "text/event-stream")]
+    public IResult StreamChatAsync(
         [FromBody] ChatRequest request,
-        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+        CancellationToken cancellationToken)
     {
         var convId = request.ConversationId ?? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -80,10 +80,8 @@ public sealed class AgentController : ControllerBase
             Country: request.Country,
             Role: AgentRole.CustomerConsultant);
 
-        await foreach (var evt in _agentLoop.StreamRunAsync(input, cancellationToken))
-        {
-            yield return evt;
-        }
+        // Dùng SSE built-in của ASP.NET Core 10: tự set header, format "data:" và flush từng event
+        return TypedResults.ServerSentEvents(_agentLoop.StreamRunAsync(input, cancellationToken));
     }
 
     /// <summary>
@@ -124,12 +122,12 @@ public sealed class AgentController : ControllerBase
     /// </summary>
     /// <param name="request">Nội dung câu lệnh của Quản trị viên và ngữ cảnh màn hình.</param>
     /// <param name="cancellationToken">Token hủy bỏ tác vụ HTTP.</param>
-    /// <returns>Luồng bất đồng bộ phát ra các sự kiện AgentStreamEvent.</returns>
+    /// <returns>Kết quả SSE (text/event-stream) phát ra các sự kiện AgentStreamEvent dạng "data: {json}".</returns>
     [HttpPost("admin/chat/stream")]
-    [Produces("text/event-stream")]
-    public async IAsyncEnumerable<AgentStreamEvent> AdminStreamChatAsync(
+    [ProducesResponseType<AgentStreamEvent>(StatusCodes.Status200OK, "text/event-stream")]
+    public IResult AdminStreamChatAsync(
         [FromBody] AdminChatRequest request,
-        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+        CancellationToken cancellationToken)
     {
         var convId = request.ConversationId ?? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -140,9 +138,7 @@ public sealed class AgentController : ControllerBase
             AdminUsername: request.AdminUsername,
             PageContext: request.PageContext);
 
-        await foreach (var evt in _agentLoop.StreamRunAsync(input, cancellationToken))
-        {
-            yield return evt;
-        }
+        // Dùng SSE built-in của ASP.NET Core 10: tự set header, format "data:" và flush từng event
+        return TypedResults.ServerSentEvents(_agentLoop.StreamRunAsync(input, cancellationToken));
     }
 }
