@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Project eval NGOÀI TourAgent.slnx: gọi LLM thật nên chậm/tốn tiền, chạy thủ công. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TourAgent.Application\TourAgent.Application.csproj" />
+    <ProjectReference Include="..\..\src\TourAgent.Infrastructure\TourAgent.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="cases\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="cases" />
+  </ItemGroup>
+
+</Project>

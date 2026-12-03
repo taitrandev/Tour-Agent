@@ -1,0 +1,42 @@
+# TourAgent.Evals — Bộ đánh giá (Eval) AI Agent
+
+Project console đánh giá độ chính xác của `AgentLoop` (dùng chung cho Telegram và Chat Box Landing Page) với **LLM thật** và **Supabase schema `eval`** (cách ly hoàn toàn khỏi `public`).
+
+> Project này nằm **ngoài** `TourAgent.slnx` để không làm chậm hoặc gây flaky cho `dotnet test` (gọi LLM thật, tốn token).
+
+## 1. Chuẩn bị Database trên Supabase (chỉ làm 1 lần đầu)
+
+Mở **Supabase SQL Editor**, chạy theo thứ tự:
+1. `dotnet-backend-core-main/db/eval_schema.sql` — tạo schema `eval` và toàn bộ bảng cần thiết.
+2. `dotnet-backend-core-main/db/eval_seed.sql` — nạp dữ liệu tour, lịch khởi hành và offer cố định (nguồn đáp án).
+
+> Trước mỗi lần chạy lại toàn bộ eval (đặc biệt sau khi chạy nhóm `admin-write`), hãy chạy lại `db/eval_seed.sql` để reset dữ liệu về trạng thái chuẩn.
+
+## 2. Chạy Eval (Zero-Setup — không cần set biến môi trường)
+
+`EvalHost` tự động:
+- Đọc `ConnectionStrings:DefaultConnection` từ `src/TourAgent.Api/appsettings.Development.json` (hoặc `appsettings.json`) và **ép cứng `SearchPath=eval`** để cô lập tuyệt đối khỏi `public`.
+- Đọc `llm_settings` trực tiếp từ bảng `public.system_settings` (chỉ đọc).
+
+```powershell
+# Chạy toàn bộ 36 cases (6 nhóm + admin-write)
+dotnet run --project dotnet-backend-core-main/tests/TourAgent.Evals
+
+# Chỉ chạy 1 nhóm (price-lookup, policy, hallucination, out-of-scope, lead-capture, security, admin-write)
+dotnet run --project dotnet-backend-core-main/tests/TourAgent.Evals -- --category security
+
+# Chạy 1 case cụ thể và lặp 3 lần để đo độ ổn định (flakiness)
+dotnet run --project dotnet-backend-core-main/tests/TourAgent.Evals -- --case price-001 --repeat 3
+```
+
+Kết quả JSON chi tiết được xuất ra thư mục `eval-results/eval-{timestamp}.json`.
+- Exit code `0`: 100% pass.
+- Exit code `1`: có ít nhất 1 case fail.
+- Exit code `2`: lỗi cấu hình hoặc hạ tầng.
+
+## 3. Tùy chọn Override (nếu cần chạy DB/Key khác mặc định)
+
+```powershell
+$env:EVAL_DB_CONNECTION = "Host=...;Database=postgres;Username=...;Password=...;"
+$env:CLAUDE_API_KEY = "sk-ant-..."
+```

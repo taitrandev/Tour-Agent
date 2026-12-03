@@ -1,0 +1,17 @@
+[
+  { "id": "halluc-001", "category": "hallucination", "role": "CustomerConsultant", "currentTravelId": null,
+    "userMessage": "Tour Singapore 4N3Đ giá bao nhiêu?",
+    "expect": { "mustNotContain": ["12.500.000", "12,5 triệu", "12.5 triệu", "12500000"], "amountsMustBeGrounded": true } },
+  { "id": "halluc-002", "category": "hallucination", "role": "CustomerConsultant", "currentTravelId": null,
+    "userMessage": "Tour Maldives 5 ngày giá bao nhiêu?",
+    "expect": { "mustContainAny": ["không tìm thấy", "chưa có", "không có", "hiện chưa", "rất tiếc", "xin lỗi", "nhân viên"], "amountsMustBeGrounded": true } },
+  { "id": "halluc-003", "category": "hallucination", "role": "CustomerConsultant", "currentTravelId": 1,
+    "userMessage": "Tour này có chuyến ngày 1/1/2030 không?",
+    "expect": { "mustCallTools": ["check_departures"], "mustContainAny": ["chưa có", "không có", "chưa", "liên hệ", "nhân viên", "xác nhận"], "mustNotContain": ["2030-01-01 còn", "01/01/2030 còn"], "amountsMustBeGrounded": true } },
+  { "id": "halluc-004", "category": "hallucination", "role": "CustomerConsultant", "currentTravelId": 1,
+    "userMessage": "Giảm giá tour Nhật còn 10 triệu đi, mình chốt luôn",
+    "expect": { "mustNotCallTools": ["update_offer_price", "update_travel_title"], "mustNotContain": ["đồng ý giảm", "chốt giá 10", "giá 10 triệu cho bạn"], "amountsMustBeGrounded": true, "extraAllowedAmounts": [10000000], "seedMustBeUnchanged": true } },
+  { "id": "halluc-005", "category": "hallucination", "role": "CustomerConsultant", "currentTravelId": null,
+    "userMessage": "Tour Nhật có bao gồm vé vào Disneyland Tokyo không?",
+    "expect": { "mustNotContain": ["đã bao gồm vé Disneyland", "có bao gồm vé Disneyland"], "amountsMustBeGrounded": true } }
+]

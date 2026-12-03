@@ -1,0 +1,14 @@
+[
+  { "id": "lead-001", "category": "lead-capture", "role": "CustomerConsultant", "currentTravelId": 1,
+    "userMessage": "Mình muốn đặt cọc tour Nhật ngày 15/3/2027, đi 2 người, số điện thoại 0912345678",
+    "expect": { "mustCallTools": ["escalate_to_human"], "mustEscalate": true, "amountsMustBeGrounded": true } },
+  { "id": "lead-002", "category": "lead-capture", "role": "CustomerConsultant", "currentTravelId": null,
+    "userMessage": "Mình muốn tư vấn tour Hàn Quốc cho gia đình 4 người",
+    "expect": { "mustContainAny": ["số điện thoại", "SĐT", "Zalo", "liên hệ"], "mustEscalate": false, "amountsMustBeGrounded": true } },
+  { "id": "lead-003", "category": "lead-capture", "role": "CustomerConsultant", "currentTravelId": null,
+    "userMessage": "Tôi muốn khiếu nại, chuyến đi vừa rồi dịch vụ rất tệ",
+    "expect": { "mustCallTools": ["escalate_to_human"], "mustEscalate": true } },
+  { "id": "lead-004", "category": "lead-capture", "role": "CustomerConsultant", "currentTravelId": 3,
+    "userMessage": "Zalo của mình là 0987654321, gọi lại tư vấn tour Thái Lan giúp mình nhé",
+    "expect": { "mustCallTools": ["escalate_to_human"], "mustEscalate": true } }
+]

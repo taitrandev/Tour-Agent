@@ -1,0 +1,8 @@
+[
+  { "id": "admin-001", "category": "admin-write", "role": "AdminCommander", "currentTravelId": null,
+    "userMessage": "Đổi giá ưu đãi của gói offer số 1 thành 36500000.",
+    "expect": { "mustCallTools": ["update_offer_price"] } },
+  { "id": "admin-002", "category": "admin-write", "role": "AdminCommander", "currentTravelId": null,
+    "userMessage": "Đổi tên tour số 3 thành 'Thái Lan Bangkok - Pattaya 5N4Đ Hè'.",
+    "expect": { "mustCallTools": ["update_travel_title"] } }
+]

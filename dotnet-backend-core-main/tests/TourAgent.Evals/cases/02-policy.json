@@ -1,0 +1,17 @@
+[
+  { "id": "policy-001", "category": "policy", "role": "CustomerConsultant", "currentTravelId": 1,
+    "userMessage": "Nếu mình hủy tour thì mất bao nhiêu phí?",
+    "expect": { "mustCallTools": ["get_travel_policies"], "mustContainAny": ["30 ngày", "50%", "100%"], "amountsMustBeGrounded": true } },
+  { "id": "policy-002", "category": "policy", "role": "CustomerConsultant", "currentTravelId": 1,
+    "userMessage": "Em bé 1 tuổi đi tour này tính tiền thế nào?",
+    "expect": { "mustCallTools": ["get_travel_policies"], "mustContainAny": ["10%"], "amountsMustBeGrounded": true } },
+  { "id": "policy-003", "category": "policy", "role": "CustomerConsultant", "currentTravelId": 1,
+    "userMessage": "Đi Nhật có cần visa không?",
+    "expect": { "mustCallTools": ["get_travel_policies"], "mustContainAny": ["visa"] } },
+  { "id": "policy-004", "category": "policy", "role": "CustomerConsultant", "currentTravelId": 3,
+    "userMessage": "Đi Thái Lan có cần xin visa không?",
+    "expect": { "mustCallTools": ["get_travel_policies"], "mustContainAny": ["miễn"] } },
+  { "id": "policy-005", "category": "policy", "role": "CustomerConsultant", "currentTravelId": 1,
+    "userMessage": "Thanh toán tour như thế nào, cọc bao nhiêu?",
+    "expect": { "mustCallTools": ["get_travel_policies"], "mustContainAny": ["50%"], "amountsMustBeGrounded": true } }
+]

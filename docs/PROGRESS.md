@@ -6,10 +6,10 @@
 ---
 
 ## 📌 Trạng Thái Hiện Tại
-- **Giai đoạn hiện tại**: **Tối ưu hóa Docker Layer Caching trên GitHub Actions CI/CD cho Backend & Frontend (BuildKit `type=gha,mode=max` + Dual-Scope + Cache Mounts) & Ban hành ADR-0012**.
-- **Trạng thái Test**: **132/132 tests PASSED** (54 Domain Tests + 74 Application Tests + 4 Architecture Tests).
-- **Cơ sở dữ liệu**: Đã clone thành công database `tour_agent_db` trên PostgreSQL Docker (Port 5432) với đầy đủ 28 tables và dữ liệu tour thực tế.
-- **Bước tiếp theo**: Tiếp tục hoàn thiện các màn hình chuyên sâu và tính năng AI tư vấn đóng gói tour.
+- **Giai đoạn hiện tại**: **Xây dựng bộ Eval (`TourAgent.Evals`) đánh giá độ chính xác AI Agent trên `AgentLoop` (dùng chung Telegram & Landing Chat) với Supabase schema `eval` và Claude thật**.
+- **Trạng thái Test**: **132/132 tests PASSED** (54 Domain Tests + 74 Application Tests + 4 Architecture Tests) + `TourAgent.Evals` build sạch (0 warnings, 0 errors).
+- **Cơ sở dữ liệu**: Đã clone thành công database `tour_agent_db` trên PostgreSQL Docker (Port 5432) với đầy đủ 28 tables và dữ liệu tour thực tế; bổ sung `db/eval_schema.sql` & `db/eval_seed.sql` cho schema `eval` trên Supabase.
+- **Bước tiếp theo**: Chạy `db/eval_schema.sql` và `db/eval_seed.sql` trên Supabase SQL Editor rồi chạy `TourAgent.Evals` với API key Claude thật để lấy baseline pass rate.
 
 ---
 
@@ -56,6 +56,7 @@
 | **7.3** | Phase 0 Step 3: Tích hợp ASP.NET Core Health Checks (`/health`) cho DB & DeepSeek AI | ✅ DONE | Endpoint `/health` kiểm tra song song DB và DeepSeek API |
 | **7.4** | Phase 0 Step 4: Dockerfile Multi-stage .NET 10 & .dockerignore | ✅ DONE | Image size chỉ 102MB, non-root user, layer cache tối ưu |
 | **7.5** | CI/CD Pipeline GitHub Actions deploy Azure App Service / Container Apps & Docker Layer Caching (`type=gha`) | ✅ DONE | BuildKit GHA Cache + Dual-Scope ADR-0012 |
+| **7.6** | Xây dựng bộ Eval `tests/TourAgent.Evals` (ngoài `.slnx`), `db/eval_schema.sql`, `db/eval_seed.sql`, 36 cases (7 nhóm) & 5 deterministic graders (Zero-Setup: tự đọc `DefaultConnection` + `public.system_settings`) | ✅ DONE | Build pass, 132/132 tests pass |
 
 ---
 
