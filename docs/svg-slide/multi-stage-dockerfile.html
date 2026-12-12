@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Stage Dockerfile (.NET)</title>
+<!-- ===== PHẦN CỐ ĐỊNH: giữ nguyên <head>, chỉ đổi <title> ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0B0B; --page: #161616; --card: #1C1C1C;
+    --green: #2DD4A4; --yellow: #F5B841; --red: #FF7A7A; --blue: #4FC3F7; --purple: #A78BFA;
+    --text: #E5E5E5; --muted: #6B6B6B; --track: #222222;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font-family: Inter, system-ui, sans-serif; line-height: 1.6; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1, h2, h3 { font-family: 'Baloo 2', Inter, sans-serif; font-weight: 800; line-height: 1.2; margin: 0; }
+  h1 { font-size: 40px; color: var(--blue); }
+  h2 { font-size: 28px; color: var(--yellow); margin: 48px 0 16px; }
+  h3 { font-size: 22px; }
+  .lead { color: #B5B5B5; margin: 8px 0 16px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: #B5B5B5; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: currentColor; margin-right: 6px; }
+  .card { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 24px; align-items: center;
+          background: var(--card); border-radius: 20px; padding: 16px; margin-top: 16px; }
+  .note p { margin: 8px 0 0; }
+  .note .num { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 10px;
+           border: 1px solid var(--purple); color: var(--purple); margin-left: 6px; vertical-align: middle; }
+  .answer { background: var(--card); border-left: 4px solid var(--green); border-radius: 12px; padding: 16px 20px; }
+  details { background: var(--card); border-radius: 12px; padding: 12px 16px; margin-top: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: #C8C8C8; }
+  code { background: #262626; padding: 1px 6px; border-radius: 6px; font-size: .92em; }
+  @media (max-width: 720px) { .card { grid-template-columns: 1fr; } }
+
+  /* ---------- Slide (SVG 400×400) ---------- */
+  svg.slide { display: block; width: 100%; height: auto; color: var(--text); }
+  .slide text { font-family: Inter, system-ui, sans-serif; fill: currentColor; }
+  .slide .bg { fill: var(--bg); }
+  .slide .title { font-family: 'Baloo 2', Inter, sans-serif; font-weight: 800; font-size: 32px; text-anchor: middle; }
+  .slide .title.sm { font-size: 26px; }
+  .slide .big { font-family: 'Baloo 2', Inter, sans-serif; font-weight: 800; font-size: 34px; text-anchor: middle; }
+  .slide .lbl { font-size: 14px; font-weight: 600; text-anchor: middle; }
+  .slide .sub { font-size: 11px; font-weight: 500; text-anchor: middle; }
+  .slide .start { text-anchor: start; }
+  .slide .end { text-anchor: end; }
+  .slide .caps { letter-spacing: .08em; font-weight: 700; }
+  .slide .box { fill: none; stroke: currentColor; stroke-width: 2; }
+  .slide .solid { fill: currentColor; }
+  .slide .track { fill: var(--track); }
+  .slide .hole { fill: var(--bg); }
+  .slide .line { fill: none; stroke: currentColor; stroke-width: 2; }
+  .slide .dash { stroke-dasharray: 6 6; }
+  .slide .pill rect { fill: var(--bg); stroke: currentColor; stroke-width: 1.5; }
+  .slide .pill text { font-size: 13px; font-weight: 600; text-anchor: middle; }
+  /* Màu theo nghĩa: đặt class lên <g> hoặc phần tử, mọi thứ bên trong ăn theo currentColor */
+  .blue { color: var(--blue); } .green { color: var(--green); } .yellow { color: var(--yellow); }
+  .red { color: var(--red); } .purple { color: var(--purple); } .text { color: var(--text); } .muted { color: var(--muted); }
+  /* Trạng thái trong chuỗi nhiều bước */
+  .done { color: var(--green); } .active { color: var(--yellow); } .todo { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ===== ICON STORE ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-package-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M128 129.09V232a8 8 0 0 1-3.84-1l-88-48.18a8 8 0 0 1-4.16-7V80.18a8 8 0 0 1 .7-3.25Z" opacity=".2"/><path d="m223.68 66.15l-88-48.15a15.88 15.88 0 0 0-15.36 0l-88 48.17a16 16 0 0 0-8.32 14v95.64a16 16 0 0 0 8.32 14l88 48.17a15.88 15.88 0 0 0 15.36 0l88-48.17a16 16 0 0 0 8.32-14V80.18a16 16 0 0 0-8.32-14.03M128 32l80.34 44l-29.77 16.3l-80.35-44Zm0 88L47.66 76l33.9-18.56l80.34 44ZM40 90l80 43.78v85.79l-80-43.75Zm176 85.78l-80 43.79v-85.75l32-17.51V152a8 8 0 0 0 16 0v-44.45L216 90v85.77Z"/></g></symbol>
+    <symbol id="i-hammer-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M245.66 129L217 157.66a8 8 0 0 1-11.3 0L168.1 120l-28 28l-32-32l28-28L80 31.78a87.81 87.81 0 0 1 98.31 18l67.35 67.89a8 8 0 0 1 0 11.33" opacity=".2"/><path d="m251.34 112l-67.46-67.92a96.1 96.1 0 0 0-135.77 0l-.09.09L34.25 58.4a8 8 0 0 0 11.49 11.13l13.73-14.18a80 80 0 0 1 18.71-13.9L124.68 88l-96 96a16 16 0 0 0 0 22.63l20.69 20.69a16 16 0 0 0 22.63 0l96-96l14.34 14.34L200 163.3a16 16 0 0 0 22.63 0l28.69-28.69a16 16 0 0 0 .02-22.61M60.68 216L40 195.31l68-68L128.68 148Zm101.66-101.68L140 136.67L119.31 116l22.35-22.35a8 8 0 0 0 0-11.32L94.32 35a80 80 0 0 1 78.23 20.41l44.22 44.51L188 128.66l-14.34-14.34a8 8 0 0 0-11.32 0m49 37.66l-12-12L228 111.25l12 12Z"/></g></symbol>
+    <symbol id="i-shipping-container-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M240 86v84a8 8 0 0 1-5.8 7.69L128 208V48l106.2 30.34A8 8 0 0 1 240 86" opacity=".2"/><path d="M236.4 70.65L130.2 40.31a8 8 0 0 0-3.33-.23L21.74 55.1A16.08 16.08 0 0 0 8 70.94v114.12a16.08 16.08 0 0 0 13.74 15.84l105.13 15a8.5 8.5 0 0 0 1.13.1a8 8 0 0 0 2.2-.31l106.2-30.34A16.07 16.07 0 0 0 248 170V86a16.07 16.07 0 0 0-11.6-15.35M96 120H80V62.94l40-5.72v141.56l-40-5.72V136h16a8 8 0 0 0 0-16M24 70.94l40-5.72V120H48a8 8 0 0 0 0 16h16v54.78l-40-5.72Zm112 126.45V58.61L232 86v84Z"/></g></symbol>
+    <symbol id="i-stack-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="m224 80l-96 56l-96-56l96-56Z" opacity=".2"/><path d="M230.91 172a8 8 0 0 1-2.91 10.91l-96 56a8 8 0 0 1-8.06 0l-96-56A8 8 0 0 1 36 169.09l92 53.65l92-53.65a8 8 0 0 1 10.91 2.91M220 121.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82M24 80a8 8 0 0 1 4-6.91l96-56a8 8 0 0 1 8.06 0l96 56a8 8 0 0 1 0 13.82l-96 56a8 8 0 0 1-8.06 0l-96-56A8 8 0 0 1 24 80m23.88 0L128 126.74L208.12 80L128 33.26Z"/></g></symbol>
+    <symbol id="i-factory-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M216 136v80H40V88l64 48V88l64 48Z" opacity=".2"/><path d="M116 176a8 8 0 0 1-8 8H80a8 8 0 0 1 0-16h28a8 8 0 0 1 8 8m60-8h-28a8 8 0 0 0 0 16h28a8 8 0 0 0 0-16m64 48a8 8 0 0 1-8 8H24a8 8 0 0 1 0-16h8V88a8 8 0 0 1 12.8-6.4L96 120V88a8 8 0 0 1 12.8-6.4l38.74 29.05l11.56-80.91A16.08 16.08 0 0 1 174.94 16h18.12a16.08 16.08 0 0 1 15.84 13.74l15 105.13s.08.78.08 1.13v72h8a8 8 0 0 1 8.02 8m-77.86-94.4l8.53 6.4h36.11l-13.72-96h-18.12ZM48 208h160v-64h-40a8 8 0 0 1-4.8-1.6l-14.4-10.8L112 104v32a8 8 0 0 1-12.8 6.4L48 104Z"/></g></symbol>
+    <symbol id="i-cake-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M104 48c0-24 24-40 24-40s24 16 24 40a24 24 0 0 1-48 0m104 48H48a16 16 0 0 0-16 16v23.33c0 17.44 13.67 32.18 31.1 32.66A32 32 0 0 0 96 136a32 32 0 0 0 64 0a32 32 0 0 0 32.9 32c17.43-.48 31.1-15.22 31.1-32.66V112a16 16 0 0 0-16-16" opacity=".2"/><path d="M232 112a24 24 0 0 0-24-24h-72v-9a32.06 32.06 0 0 0 24-31c0-28-26.44-45.91-27.56-46.66a8 8 0 0 0-8.88 0C122.44 2.09 96 20 96 48a32.06 32.06 0 0 0 24 31v9H48a24 24 0 0 0-24 24v23.33a40.84 40.84 0 0 0 8 24.24V200a24 24 0 0 0 24 24h144a24 24 0 0 0 24-24v-40.43a40.84 40.84 0 0 0 8-24.24ZM112 48c0-13.57 10-24.46 16-29.79c6 5.33 16 16.22 16 29.79a16 16 0 0 1-32 0m-72 64a8 8 0 0 1 8-8h160a8 8 0 0 1 8 8v23.33c0 13.25-10.46 24.31-23.32 24.66A24 24 0 0 1 168 136a8 8 0 0 0-16 0a24 24 0 0 1-48 0a8 8 0 0 0-16 0a24 24 0 0 1-24.68 24C50.46 159.64 40 148.58 40 135.33Zm160 96H56a8 8 0 0 1-8-8v-27.44A38.8 38.8 0 0 0 62.88 176a39.7 39.7 0 0 0 29-11.31A40.4 40.4 0 0 0 96 160a40 40 0 0 0 64 0a40.4 40.4 0 0 0 4.13 4.67A39.67 39.67 0 0 0 192 176h1.14a38.8 38.8 0 0 0 14.86-3.44V200a8 8 0 0 1-8 8\"/></g></symbol>
+  </defs>
+</svg>
+
+<main>
+  <h1>Multi-Stage Dockerfile (.NET)</h1>
+  <p class="lead">How a three-stage Dockerfile (<code>restore</code>, <code>publish</code>, and <code>final</code>) uses layer caching and separates building from packaging.</p>
+  <div class="legend">
+    <span class="red"><i></i>problem, cost</span>
+    <span class="green"><i></i>solution, done</span>
+    <span class="yellow"><i></i>in focus, running</span>
+    <span class="blue"><i></i>neutral</span>
+    <span class="purple"><i></i>analogy, AI added</span>
+  </div>
+
+  <h2>Slides</h2>
+
+  <!-- Slide 1: Opening Question (compare) -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Why Multi-Stage?">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title yellow" x="200" y="58">Why Multi-Stage?</text>
+
+      <text class="lbl start text" x="40" y="140">Single-stage</text>
+      <text class="lbl end red" x="360" y="140">SDK + App</text>
+      <rect class="track" x="40" y="152" width="320" height="14" rx="7"/>
+      <rect class="solid red" x="40" y="152" width="320" height="14" rx="7"/>
+
+      <text class="lbl start text" x="40" y="220">Multi-stage</text>
+      <text class="lbl end green" x="360" y="220">Runtime + App</text>
+      <rect class="track" x="40" y="232" width="320" height="14" rx="7"/>
+      <rect class="solid green" x="40" y="232" width="110" height="14" rx="7"/>
+
+      <g class="pill yellow">
+        <rect x="120" y="334" width="160" height="32" rx="16"/>
+        <text x="200" y="355">Why drop the SDK?</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 1 · OPENING QUESTION <span class="badge">AI added</span></div>
+      <h3>Why Multi-Stage?</h3>
+      <p>Building a .NET app requires the full SDK, but running it in production only needs the runtime and published files. A multi-stage Dockerfile keeps the final image lean by leaving build tools behind (bar lengths are illustrative).</p>
+    </div>
+  </section>
+
+  <!-- Slide 2: Big Picture (stages) -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="3 Dockerfile Stages">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">3 Dockerfile Stages</text>
+
+      <line class="line muted" x1="134" y1="190" x2="152" y2="190"/>
+      <line class="line muted" x1="248" y1="190" x2="266" y2="190"/>
+      <g class="blue">
+        <rect class="box" x="38" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-package-duotone" x="66" y="156" width="40" height="40"/>
+        <text class="sub text" x="86" y="220">restore</text>
+      </g>
+      <g class="blue">
+        <rect class="box" x="152" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-hammer-duotone" x="180" y="156" width="40" height="40"/>
+        <text class="sub text" x="200" y="220">publish</text>
+      </g>
+      <g class="blue">
+        <rect class="box" x="266" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-shipping-container-duotone" x="294" y="156" width="40" height="40"/>
+        <text class="sub text" x="314" y="220">final</text>
+      </g>
+
+      <g class="pill blue">
+        <rect x="95" y="334" width="210" height="32" rx="16"/>
+        <text x="200" y="355">Three stages in sequence</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 2 · BIG PICTURE</div>
+      <h3>3 Dockerfile Stages</h3>
+      <p>The Dockerfile is split into three main stages: <code>restore</code>, <code>publish</code>, and <code>final</code>. Each stage has one clear job, passing only what is needed to the next.</p>
+    </div>
+  </section>
+
+  <!-- Slide 3: Step 1 - restore (stages: active / todo / todo) -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Stage 1: restore">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">Stage 1: restore</text>
+
+      <line class="line muted" x1="134" y1="190" x2="152" y2="190"/>
+      <line class="line muted" x1="248" y1="190" x2="266" y2="190"/>
+      <g class="active">
+        <rect class="box" x="38" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-package-duotone" x="66" y="156" width="40" height="40"/>
+        <text class="sub text" x="86" y="214">1. .csproj</text>
+        <text class="sub text" x="86" y="228">2. source</text>
+      </g>
+      <g class="todo">
+        <rect class="box" x="152" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-hammer-duotone" x="180" y="156" width="40" height="40"/>
+        <text class="sub" x="200" y="220">publish</text>
+      </g>
+      <g class="todo">
+        <rect class="box" x="266" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-shipping-container-duotone" x="294" y="156" width="40" height="40"/>
+        <text class="sub" x="314" y="220">final</text>
+      </g>
+
+      <g class="pill active">
+        <rect x="85" y="334" width="230" height="32" rx="16"/>
+        <text x="200" y="355">1. Restore &amp; cache packages</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 3 · STEP BY STEP (1/3)</div>
+      <h3>Stage 1: restore</h3>
+      <p>The <code>restore</code> stage only restores NuGet packages. It copies the <code>.csproj</code> files first, runs restore, and only then copies the rest of the source code.</p>
+    </div>
+  </section>
+
+  <!-- Slide 4: Why .csproj First? (before-after) -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Why .csproj First?">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title green" x="200" y="58">Why .csproj First?</text>
+
+      <g class="red">
+        <rect class="box" x="30" y="100" width="160" height="200" rx="10"/>
+        <text class="lbl" x="110" y="130">Copy all first</text>
+        <use href="#i-stack-duotone" x="82" y="152" width="56" height="56"/>
+        <text class="sub text" x="110" y="238">code edit busts cache</text>
+        <text class="sub text" x="110" y="262">re-downloads packages</text>
+      </g>
+      <g class="green">
+        <rect class="box" x="210" y="100" width="160" height="200" rx="10"/>
+        <text class="lbl" x="290" y="130">.csproj first</text>
+        <use href="#i-stack-duotone" x="262" y="152" width="56" height="56"/>
+        <text class="sub text" x="290" y="238">reuses cached layer</text>
+        <text class="sub text" x="290" y="262">faster future builds</text>
+      </g>
+
+      <g class="pill green">
+        <rect x="75" y="334" width="250" height="32" rx="16"/>
+        <text x="200" y="355">Code edits reuse package cache</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 4 · WHY</div>
+      <h3>Why .csproj First?</h3>
+      <p>Docker caches each instruction layer until its inputs change. Copying <code>.csproj</code> files and restoring before copying source code means everyday code edits reuse the cached package layer instead of re-downloading dependencies.</p>
+    </div>
+  </section>
+
+  <!-- Slide 5: Step 2 - publish (stages: done / active / todo) -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Stage 2: publish">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">Stage 2: publish</text>
+
+      <line class="line muted" x1="134" y1="190" x2="152" y2="190"/>
+      <line class="line muted" x1="248" y1="190" x2="266" y2="190"/>
+      <g class="done">
+        <rect class="box" x="38" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-package-duotone" x="66" y="156" width="40" height="40"/>
+        <text class="sub text" x="86" y="220">restore</text>
+      </g>
+      <g class="active">
+        <rect class="box" x="152" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-hammer-duotone" x="180" y="156" width="40" height="40"/>
+        <text class="sub text" x="200" y="214">build from</text>
+        <text class="sub text" x="200" y="228">restore</text>
+      </g>
+      <g class="todo">
+        <rect class="box" x="266" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-shipping-container-duotone" x="294" y="156" width="40" height="40"/>
+        <text class="sub" x="314" y="220">final</text>
+      </g>
+
+      <g class="pill active">
+        <rect x="100" y="334" width="200" height="32" rx="16"/>
+        <text x="200" y="355">2. Build &amp; publish app</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 5 · STEP BY STEP (2/3)</div>
+      <h3>Stage 2: publish</h3>
+      <p>The <code>publish</code> stage builds directly on top of the <code>restore</code> stage. Because packages and source code are already there, it compiles and outputs the publishable app.</p>
+    </div>
+  </section>
+
+  <!-- Slide 6: Step 3 - final (stages: done / done / active, pill done) -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Stage 3: final">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">Stage 3: final</text>
+
+      <line class="line muted" x1="134" y1="190" x2="152" y2="190"/>
+      <line class="line muted" x1="248" y1="190" x2="266" y2="190"/>
+      <g class="done">
+        <rect class="box" x="38" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-package-duotone" x="66" y="156" width="40" height="40"/>
+        <text class="sub text" x="86" y="220">restore</text>
+      </g>
+      <g class="done">
+        <rect class="box" x="152" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-hammer-duotone" x="180" y="156" width="40" height="40"/>
+        <text class="sub text" x="200" y="220">publish</text>
+      </g>
+      <g class="active">
+        <rect class="box" x="266" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-shipping-container-duotone" x="294" y="156" width="40" height="40"/>
+        <text class="sub text" x="314" y="214">package</text>
+        <text class="sub text" x="314" y="228">image</text>
+      </g>
+
+      <g class="pill done">
+        <rect x="100" y="334" width="200" height="32" rx="16"/>
+        <text x="200" y="355">3. Package final image</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 6 · STEP BY STEP (3/3)</div>
+      <h3>Stage 3: final</h3>
+      <p>The <code>final</code> stage starts from a clean runtime base image and copies only the published output from <code>publish</code>. It packages the ready-to-run Docker image.</p>
+    </div>
+  </section>
+
+  <!-- Slide 7: Analogy (analogy) -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Analogy: Bakery">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title purple" x="200" y="58">Analogy: Bakery</text>
+
+      <line class="line dash muted" x1="115" y1="215" x2="285" y2="215"/>
+      <g class="red">
+        <use href="#i-factory-duotone" x="64" y="156" width="68" height="68"/>
+        <text class="sub" x="98" y="246">bakery (SDK)</text>
+      </g>
+      <g class="green">
+        <use href="#i-cake-duotone" x="268" y="156" width="68" height="68"/>
+        <text class="sub" x="302" y="246">cake (app)</text>
+      </g>
+
+      <g class="pill purple">
+        <rect x="75" y="334" width="250" height="32" rx="16"/>
+        <text x="200" y="355">Deliver the cake, not the oven</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 7 · ANALOGY <span class="badge">AI added</span></div>
+      <h3>Analogy: Bakery</h3>
+      <p>Think of building an image like baking a cake: you need mixers and ovens (the SDK) to make it, but you only ship the finished cake (the published app) to the customer.</p>
+    </div>
+  </section>
+
+  <!-- Slide 8: Why Multi-Stage? (before-after) -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Build vs Runtime">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title green" x="200" y="58">Build vs Runtime</text>
+
+      <g class="red">
+        <rect class="box" x="30" y="100" width="160" height="200" rx="10"/>
+        <text class="lbl" x="110" y="130">Single-stage</text>
+        <text class="big" x="110" y="195">SDK</text>
+        <text class="sub text" x="110" y="238">keeps source &amp; SDK</text>
+        <text class="sub text" x="110" y="262">larger final image</text>
+      </g>
+      <g class="green">
+        <rect class="box" x="210" y="100" width="160" height="200" rx="10"/>
+        <text class="lbl" x="290" y="130">Multi-stage</text>
+        <text class="big" x="290" y="195">Slim</text>
+        <text class="sub text" x="290" y="238">published files only</text>
+        <text class="sub text" x="290" y="262">runtime, without SDK</text>
+      </g>
+
+      <g class="pill green">
+        <rect x="75" y="334" width="250" height="32" rx="16"/>
+        <text x="200" y="355">Final image keeps runtime only</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 8 · WHY</div>
+      <h3>Build vs Runtime</h3>
+      <p>Separating building from packaging ensures the <code>final</code> image only keeps the published files and the runtime, without the SDK. This avoids shipping unnecessary build tools to production.</p>
+    </div>
+  </section>
+
+  <h2>30-second answer</h2>
+  <div class="answer">
+    This Dockerfile uses three main stages: <code>restore</code>, <code>publish</code>, and <code>final</code>. In <code>restore</code>, we copy only the <code>.csproj</code> files first, restore packages, and then copy the source code so future builds reuse Docker's layer cache when only code changes. The <code>publish</code> stage builds on <code>restore</code> to compile and publish the app. Finally, the <code>final</code> stage packages only the published files and the runtime—leaving the SDK out of the final image.
+  </div>
+
+  <h2>Self-check</h2>
+  <details>
+    <summary>What are the three stages in this Dockerfile and what does each do?</summary>
+    <p><code>restore</code> restores NuGet packages, <code>publish</code> builds on <code>restore</code> to publish the app, and <code>final</code> packages the runtime and published files into the final Docker image.</p>
+  </details>
+  <details>
+    <summary>Why copy <code>.csproj</code> files and restore before copying the source code?</summary>
+    <p>To take advantage of Docker layer caching: when you edit source code without changing dependencies, Docker reuses the cached restore layer instead of re-downloading packages.</p>
+  </details>
+  <details>
+    <summary>Why use a multi-stage build instead of a single stage?</summary>
+    <p>It separates building from packaging so the final image only keeps the published files and the runtime, without the SDK.</p>
+  </details>
+  <details>
+    <summary>What extra benefits come from excluding the SDK in production? <span class="badge">AI added</span></summary>
+    <p>Besides a much smaller image size and faster deployments, removing the SDK and source code reduces the container's attack surface in production.</p>
+  </details>
+</main>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MVP CI/CD Pipeline with GitHub Actions</title>
+<!-- ===== FIXED HEAD: keep styles intact, only update <title> ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0B0B; --page: #161616; --card: #1C1C1C;
+    --green: #2DD4A4; --yellow: #F5B841; --red: #FF7A7A; --blue: #4FC3F7; --purple: #A78BFA;
+    --text: #E5E5E5; --muted: #6B6B6B; --track: #222222;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font-family: Inter, system-ui, sans-serif; line-height: 1.6; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1, h2, h3 { font-family: 'Baloo 2', Inter, sans-serif; font-weight: 800; line-height: 1.2; margin: 0; }
+  h1 { font-size: 40px; color: var(--blue); }
+  h2 { font-size: 28px; color: var(--yellow); margin: 48px 0 16px; }
+  h3 { font-size: 22px; }
+  .lead { color: #B5B5B5; margin: 8px 0 16px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: #B5B5B5; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: currentColor; margin-right: 6px; }
+  .card { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 24px; align-items: center;
+          background: var(--card); border-radius: 20px; padding: 16px; margin-top: 16px; }
+  .note p { margin: 8px 0 0; }
+  .note .num { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 10px;
+           border: 1px solid var(--purple); color: var(--purple); margin-left: 6px; vertical-align: middle; }
+  .answer { background: var(--card); border-left: 4px solid var(--green); border-radius: 12px; padding: 16px 20px; }
+  details { background: var(--card); border-radius: 12px; padding: 12px 16px; margin-top: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: #C8C8C8; }
+  code { background: #262626; padding: 1px 6px; border-radius: 6px; font-size: .92em; }
+  @media (max-width: 720px) { .card { grid-template-columns: 1fr; } }
+
+  /* ---------- Slide (SVG 400x400) ---------- */
+  svg.slide { display: block; width: 100%; height: auto; color: var(--text); }
+  .slide text { font-family: Inter, system-ui, sans-serif; fill: currentColor; }
+  .slide .bg { fill: var(--bg); }
+  .slide .title { font-family: 'Baloo 2', Inter, sans-serif; font-weight: 800; font-size: 32px; text-anchor: middle; }
+  .slide .title.sm { font-size: 26px; }
+  .slide .big { font-family: 'Baloo 2', Inter, sans-serif; font-weight: 800; font-size: 34px; text-anchor: middle; }
+  .slide .lbl { font-size: 14px; font-weight: 600; text-anchor: middle; }
+  .slide .sub { font-size: 11px; font-weight: 500; text-anchor: middle; }
+  .slide .start { text-anchor: start; }
+  .slide .end { text-anchor: end; }
+  .slide .caps { letter-spacing: .08em; font-weight: 700; }
+  .slide .box { fill: none; stroke: currentColor; stroke-width: 2; }
+  .slide .solid { fill: currentColor; }
+  .slide .track { fill: var(--track); }
+  .slide .hole { fill: var(--bg); }
+  .slide .line { fill: none; stroke: currentColor; stroke-width: 2; }
+  .slide .dash { stroke-dasharray: 6 6; }
+  .slide .pill rect { fill: var(--bg); stroke: currentColor; stroke-width: 1.5; }
+  .slide .pill text { font-size: 13px; font-weight: 600; text-anchor: middle; }
+  .blue { color: var(--blue); } .green { color: var(--green); } .yellow { color: var(--yellow); }
+  .red { color: var(--red); } .purple { color: var(--purple); } .text { color: var(--text); } .muted { color: var(--muted); }
+  .done { color: var(--green); } .active { color: var(--yellow); } .todo { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ===== ICON STORE: Phosphor duotone icons from Iconify API ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-file-code-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M208 88h-56V32Z" opacity=".2"/><path d="M181.66 146.34a8 8 0 0 1 0 11.32l-24 24a8 8 0 0 1-11.32-11.32L164.69 152l-18.35-18.34a8 8 0 0 1 11.32-11.32Zm-72-24a8 8 0 0 0-11.32 0l-24 24a8 8 0 0 0 0 11.32l24 24a8 8 0 0 0 11.32-11.32L91.31 152l18.35-18.34a8 8 0 0 0 0-11.32M216 88v128a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16V40a16 16 0 0 1 16-16h96a8 8 0 0 1 5.66 2.34l56 56A8 8 0 0 1 216 88m-56-8h28.69L160 51.31Zm40 136V96h-48a8 8 0 0 1-8-8V40H56v176z"/></g></symbol>
+    <symbol id="i-gear-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="m207.86 123.18l16.78-21a99 99 0 0 0-10.07-24.29l-26.7-3a81 81 0 0 0-6.81-6.81l-3-26.71a99.4 99.4 0 0 0-24.3-10l-21 16.77a82 82 0 0 0-9.64 0l-21-16.78a99 99 0 0 0-24.21 10.07l-3 26.7a81 81 0 0 0-6.81 6.81l-26.71 3a99.4 99.4 0 0 0-10 24.3l16.77 21a82 82 0 0 0 0 9.64l-16.78 21a99 99 0 0 0 10.07 24.29l26.7 3a81 81 0 0 0 6.81 6.81l3 26.71a99.4 99.4 0 0 0 24.3 10l21-16.77a82 82 0 0 0 9.64 0l21 16.78a99 99 0 0 0 24.29-10.07l3-26.7a81 81 0 0 0 6.81-6.81l26.71-3a99.4 99.4 0 0 0 10-24.3l-16.77-21a82 82 0 0 0-.08-9.64M128 168a40 40 0 1 1 40-40a40 40 0 0 1-40 40" opacity=".2"/><path d="M128 80a48 48 0 1 0 48 48a48.05 48.05 0 0 0-48-48m0 80a32 32 0 1 1 32-32a32 32 0 0 1-32 32m88-29.84q.06-2.16 0-4.32l14.92-18.64a8 8 0 0 0 1.48-7.06a107.6 107.6 0 0 0-10.88-26.25a8 8 0 0 0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186 40.54a8 8 0 0 0-3.94-6a107.3 107.3 0 0 0-26.25-10.86a8 8 0 0 0-7.06 1.48L130.16 40h-4.32L107.2 25.11a8 8 0 0 0-7.06-1.48a107.6 107.6 0 0 0-26.25 10.88a8 8 0 0 0-3.93 6l-2.64 23.76q-1.56 1.49-3 3L40.54 70a8 8 0 0 0-6 3.94a107.7 107.7 0 0 0-10.87 26.25a8 8 0 0 0 1.49 7.06L40 125.84v4.32L25.11 148.8a8 8 0 0 0-1.48 7.06a107.6 107.6 0 0 0 10.88 26.25a8 8 0 0 0 6 3.93l23.72 2.64q1.49 1.56 3 3L70 215.46a8 8 0 0 0 3.94 6a107.7 107.7 0 0 0 26.25 10.87a8 8 0 0 0 7.06-1.49L125.84 216q2.16.06 4.32 0l18.64 14.92a8 8 0 0 0 7.06 1.48a107.2 107.2 0 0 0 26.25-10.88a8 8 0 0 0 3.93-6l2.64-23.72q1.56-1.48 3-3l23.78-2.8a8 8 0 0 0 6-3.94a107.7 107.7 0 0 0 10.87-26.25a8 8 0 0 0-1.49-7.06Zm-16.1-6.5a74 74 0 0 1 0 8.68a8 8 0 0 0 1.74 5.48l14.19 17.73a91.6 91.6 0 0 1-6.23 15l-22.6 2.56a8 8 0 0 0-5.1 2.64a74 74 0 0 1-6.14 6.14a8 8 0 0 0-2.64 5.1l-2.51 22.58a91.3 91.3 0 0 1-15 6.23l-17.74-14.19a8 8 0 0 0-5-1.75h-.48a74 74 0 0 1-8.68 0a8.06 8.06 0 0 0-5.48 1.74l-17.78 14.2a91.6 91.6 0 0 1-15-6.23L82.89 187a8 8 0 0 0-2.64-5.1a74 74 0 0 1-6.14-6.14a8 8 0 0 0-5.1-2.64l-22.58-2.52a91.3 91.3 0 0 1-6.23-15l14.19-17.74a8 8 0 0 0 1.74-5.48a74 74 0 0 1 0-8.68a8 8 0 0 0-1.74-5.48L40.2 100.45a91.6 91.6 0 0 1 6.23-15L69 82.89a8 8 0 0 0 5.1-2.64a74 74 0 0 1 6.14-6.14A8 8 0 0 0 82.89 69l2.51-22.57a91.3 91.3 0 0 1 15-6.23l17.74 14.19a8 8 0 0 0 5.48 1.74a74 74 0 0 1 8.68 0a8.06 8.06 0 0 0 5.48-1.74l17.77-14.19a91.6 91.6 0 0 1 15 6.23L173.11 69a8 8 0 0 0 2.64 5.1a74 74 0 0 1 6.14 6.14a8 8 0 0 0 5.1 2.64l22.58 2.51a91.3 91.3 0 0 1 6.23 15l-14.19 17.74a8 8 0 0 0-1.74 5.53Z"/></g></symbol>
+    <symbol id="i-heartbeat-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M232 102c0 66-104 122-104 122S24 168 24 102a54 54 0 0 1 54-54c22.59 0 41.94 12.31 50 32c8.06-19.69 27.41-32 50-32a54 54 0 0 1 54 54" opacity=".2"/><path d="M72 144H32a8 8 0 0 1 0-16h35.72l13.62-20.44a8 8 0 0 1 13.32 0l25.34 38l9.34-14A8 8 0 0 1 136 128h24a8 8 0 0 1 0 16h-19.72l-13.62 20.44a8 8 0 0 1-13.32 0L88 126.42l-9.34 14A8 8 0 0 1 72 144M178 40c-20.65 0-38.73 8.88-50 23.89C116.73 48.88 98.65 40 78 40a62.07 62.07 0 0 0-62 62v2.25a8 8 0 1 0 16-.5V102a46.06 46.06 0 0 1 46-46c19.45 0 35.78 10.36 42.6 27a8 8 0 0 0 14.8 0c6.82-16.67 23.15-27 42.6-27a46.06 46.06 0 0 1 46 46c0 53.61-77.76 102.15-96 112.8c-10.83-6.31-42.63-26-66.68-52.21a8 8 0 1 0-11.8 10.82c31.17 34 72.93 56.68 74.69 57.63a8 8 0 0 0 7.58 0C136.21 228.66 240 172 240 102a62.07 62.07 0 0 0-62-62"/></g></symbol>
+    <symbol id="i-package-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M128 129.09V232a8 8 0 0 1-3.84-1l-88-48.18a8 8 0 0 1-4.16-7V80.18a8 8 0 0 1 .7-3.25Z" opacity=".2"/><path d="m223.68 66.15l-88-48.15a15.88 15.88 0 0 0-15.36 0l-88 48.17a16 16 0 0 0-8.32 14v95.64a16 16 0 0 0 8.32 14l88 48.17a15.88 15.88 0 0 0 15.36 0l88-48.17a16 16 0 0 0 8.32-14V80.18a16 16 0 0 0-8.32-14.03M128 32l80.34 44l-29.77 16.3l-80.35-44Zm0 88L47.66 76l33.9-18.56l80.34 44ZM40 90l80 43.78v85.79l-80-43.75Zm176 85.78l-80 43.79v-85.75l32-17.51V152a8 8 0 0 0 16 0v-44.45L216 90v85.77Z"/></g></symbol>
+    <symbol id="i-git-branch-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M224 64a24 24 0 1 1-24-24a24 24 0 0 1 24 24" opacity=".2"/><path d="M232 64a32 32 0 1 0-40 31v17a8 8 0 0 1-8 8H96a23.8 23.8 0 0 0-8 1.38V95a32 32 0 1 0-16 0v66a32 32 0 1 0 16 0v-17a8 8 0 0 1 8-8h88a24 24 0 0 0 24-24V95a32.06 32.06 0 0 0 24-31M64 64a16 16 0 1 1 16 16a16 16 0 0 1-16-16m32 128a16 16 0 1 1-16-16a16 16 0 0 1 16 16M200 80a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/></g></symbol>
+    <symbol id="i-rocket-launch-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M184 120v61.65a8 8 0 0 1-2.34 5.65l-34.35 34.35a8 8 0 0 1-13.57-4.53L128 176Zm-48-48H74.35a8 8 0 0 0-5.65 2.34l-34.35 34.35a8 8 0 0 0 4.53 13.57L80 128ZM40 216c37.65 0 50.69-19.69 54.56-28.18l-26.38-26.38C59.69 165.31 40 178.35 40 216" opacity=".2"/><path d="M223.85 47.12a16 16 0 0 0-15-15c-12.58-.75-44.73.4-71.41 27.07L132.69 64H74.36A15.9 15.9 0 0 0 63 68.68L28.7 103a16 16 0 0 0 9.07 27.16l38.47 5.37l44.21 44.21l5.37 38.49a15.94 15.94 0 0 0 10.78 12.92a16.1 16.1 0 0 0 5.1.83a15.9 15.9 0 0 0 11.3-4.68l34.32-34.3a15.9 15.9 0 0 0 4.68-11.36v-58.33l4.77-4.77c26.68-26.68 27.83-58.83 27.08-71.42M74.36 80h42.33l-39.53 39.52L40 114.34Zm74.41-9.45a76.65 76.65 0 0 1 59.11-22.47a76.46 76.46 0 0 1-22.42 59.16L128 164.68L91.32 128ZM176 181.64L141.67 216l-5.19-37.17L176 139.31Zm-74.16 9.5C97.34 201 82.29 224 40 224a8 8 0 0 1-8-8c0-42.29 23-57.34 32.86-61.85a8 8 0 0 1 6.64 14.56c-6.43 2.93-20.62 12.36-23.12 38.91c26.55-2.5 36-16.69 38.91-23.12a8 8 0 1 1 14.56 6.64Z"/></g></symbol>
+    <symbol id="i-factory-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M216 136v80H40V88l64 48V88l64 48Z" opacity=".2"/><path d="M116 176a8 8 0 0 1-8 8H80a8 8 0 0 1 0-16h28a8 8 0 0 1 8 8m60-8h-28a8 8 0 0 0 0 16h28a8 8 0 0 0 0-16m64 48a8 8 0 0 1-8 8H24a8 8 0 0 1 0-16h8V88a8 8 0 0 1 12.8-6.4L96 120V88a8 8 0 0 1 12.8-6.4l38.74 29.05l11.56-80.91A16.08 16.08 0 0 1 174.94 16h18.12a16.08 16.08 0 0 1 15.84 13.74l15 105.13s.08.78.08 1.13v72h8a8 8 0 0 1 8.02 8m-77.86-94.4l8.53 6.4h36.11l-13.72-96h-18.12ZM48 208h160v-64h-40a8 8 0 0 1-4.8-1.6l-14.4-10.8L112 104v32a8 8 0 0 1-12.8 6.4L48 104Z"/></g></symbol>
+  </defs>
+</svg>
+
+<main>
+  <h1>MVP CI/CD Pipeline with GitHub Actions</h1>
+  <p class="lead">How an AI-planned, 3-phase CI/CD workflow takes source code from cloud-ready preparation to automated build, test, and deployment.</p>
+  <div class="legend">
+    <span class="red"><i></i>problem, cost</span>
+    <span class="green"><i></i>solution, done</span>
+    <span class="yellow"><i></i>in focus, running</span>
+    <span class="blue"><i></i>neutral</span>
+    <span class="purple"><i></i>analogy, AI added</span>
+  </div>
+
+  <h2>Slides</h2>
+
+  <!-- ============ SLIDE 1: compare (Opening Question) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Manual vs CI/CD?">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title yellow" x="200" y="58">Manual vs CI/CD?</text>
+
+      <text class="lbl start text" x="40" y="140">Manual deploy</text>
+      <text class="lbl end red" x="360" y="140">High risk</text>
+      <rect class="track" x="40" y="152" width="320" height="14" rx="7"/>
+      <rect class="solid red" x="40" y="152" width="300" height="14" rx="7"/>
+
+      <text class="lbl start text" x="40" y="220">MVP CI/CD</text>
+      <text class="lbl end green" x="360" y="220">Repeatable</text>
+      <rect class="track" x="40" y="232" width="320" height="14" rx="7"/>
+      <rect class="solid green" x="40" y="232" width="120" height="14" rx="7"/>
+
+      <g class="pill yellow">
+        <rect x="75" y="334" width="250" height="32" rx="16"/>
+        <text x="200" y="355">Automate to ship fast &amp; safely</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 1 · OPENING QUESTION <span class="badge">AI added</span></div>
+      <h3>Manual vs CI/CD?</h3>
+      <p>Deploying by hand means repeating build, test, and server steps every time, which invites human error. An MVP CI/CD pipeline automates only the essential steps so every release is consistent and safe.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 2: stages (Big Picture) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="3-Phase MVP Plan">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">3-Phase MVP Plan</text>
+
+      <line class="line muted" x1="138" y1="190" x2="152" y2="190"/>
+      <line class="line muted" x1="248" y1="190" x2="262" y2="190"/>
+
+      <g class="blue">
+        <rect class="box" x="42" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-file-code-duotone" x="70" y="154" width="40" height="40"/>
+        <text class="sub text" x="90" y="212">Phase 1</text>
+        <text class="sub muted" x="90" y="228">Prep Code</text>
+      </g>
+      <g class="blue">
+        <rect class="box" x="152" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-git-branch-duotone" x="180" y="154" width="40" height="40"/>
+        <text class="sub text" x="200" y="212">Phase 2</text>
+        <text class="sub muted" x="200" y="228">Build CI</text>
+      </g>
+      <g class="blue">
+        <rect class="box" x="262" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-rocket-launch-duotone" x="290" y="154" width="40" height="40"/>
+        <text class="sub text" x="310" y="212">Phase 3</text>
+        <text class="sub muted" x="310" y="228">Add CD</text>
+      </g>
+
+      <g class="pill blue">
+        <rect x="68" y="334" width="264" height="32" rx="16"/>
+        <text x="200" y="355">Planned with AI + GitHub Actions</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 2 · BIG PICTURE</div>
+      <h3>3-Phase MVP Plan</h3>
+      <p>The pipeline was planned with AI as a minimal, practical 3-phase roadmap using GitHub Actions. First you prepare the source code, then build the Continuous Integration (CI) workflow, and finally add the Continuous Deployment (CD) flow.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 3: stages (Phase 1 Breakdown) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Phase 1: Prep Code">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title yellow" x="200" y="58">Phase 1: Prep Code</text>
+
+      <g class="yellow">
+        <rect class="box" x="42" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-gear-duotone" x="70" y="154" width="40" height="40"/>
+        <text class="sub text" x="90" y="212">appsettings</text>
+        <text class="sub muted" x="90" y="228">Config &amp; secrets</text>
+      </g>
+      <g class="yellow">
+        <rect class="box" x="152" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-heartbeat-duotone" x="180" y="154" width="40" height="40"/>
+        <text class="sub text" x="200" y="212">/health</text>
+        <text class="sub muted" x="200" y="228">Check DB &amp; API</text>
+      </g>
+      <g class="yellow">
+        <rect class="box" x="262" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-package-duotone" x="290" y="154" width="40" height="40"/>
+        <text class="sub text" x="310" y="212">Dockerfile</text>
+        <text class="sub muted" x="310" y="228">Containerize</text>
+      </g>
+
+      <g class="pill yellow">
+        <rect x="75" y="334" width="250" height="32" rx="16"/>
+        <text x="200" y="355">Make the app cloud-ready first</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 3 · PHASE 1</div>
+      <h3>Phase 1: Prep Code</h3>
+      <p>Before writing any YAML workflow, Phase 1 makes the application ready for automation. It moves settings and secrets into structured configuration (`appsettings` / env vars), adds a health endpoint to verify both the API and database, and packages the app with a `Dockerfile`.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4: before-after (Why Prep Code First?) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Why Prep Code First?">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title green" x="200" y="58">Why Prep Code First?</text>
+
+      <g class="red">
+        <rect class="box" x="30" y="100" width="160" height="200" rx="10"/>
+        <text class="lbl" x="110" y="134">Skip Prep</text>
+        <text class="sub text" x="110" y="182">Hardcoded secrets</text>
+        <text class="sub text" x="110" y="218">Blind DB failures</text>
+        <text class="sub text" x="110" y="254">Works only locally</text>
+      </g>
+      <g class="green">
+        <rect class="box" x="210" y="100" width="160" height="200" rx="10"/>
+        <text class="lbl" x="290" y="134">Prep First</text>
+        <text class="sub text" x="290" y="182">Safe env config</text>
+        <text class="sub text" x="290" y="218">DB &amp; API health check</text>
+        <text class="sub text" x="290" y="254">Portable container</text>
+      </g>
+
+      <g class="pill green">
+        <rect x="68" y="334" width="264" height="32" rx="16"/>
+        <text x="200" y="355">Safe config, health, portability</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 4 · WHY <span class="badge">AI added</span></div>
+      <h3>Why Prep Code First?</h3>
+      <p>Automation cannot fix an unready app—it only deploys broken configuration faster. Preparing config separation, health checks, and a container image first ensures CI/CD can verify and run the app identically anywhere.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 5: sequence (Step 1/3) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="3-Phase Pipeline, Step 1">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">3-Phase Pipeline</text>
+
+      <!-- CHANGE 1: connector lines -->
+      <line class="line muted" x1="138" y1="190" x2="152" y2="190"/>
+      <line class="line muted" x1="248" y1="190" x2="262" y2="190"/>
+
+      <!-- CHANGE 2: phase box states (done / active / todo) -->
+      <g class="active">
+        <rect class="box" x="42" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-file-code-duotone" x="70" y="154" width="40" height="40"/>
+        <text class="sub" x="90" y="212">Phase 1</text>
+        <text class="sub" x="90" y="228">Prep Code</text>
+      </g>
+      <g class="todo">
+        <rect class="box" x="152" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-git-branch-duotone" x="180" y="154" width="40" height="40"/>
+        <text class="sub" x="200" y="212">Phase 2</text>
+        <text class="sub" x="200" y="228">Build CI</text>
+      </g>
+      <g class="todo">
+        <rect class="box" x="262" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-rocket-launch-duotone" x="290" y="154" width="40" height="40"/>
+        <text class="sub" x="310" y="212">Phase 3</text>
+        <text class="sub" x="310" y="228">Add CD</text>
+      </g>
+
+      <!-- CHANGE 3: pill -->
+      <g class="pill active">
+        <rect x="100" y="334" width="200" height="32" rx="16"/>
+        <text x="200" y="355">1. Prepare source code</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 5 · STEP BY STEP (1/3)</div>
+      <h3>Step 1: Prepare Source Code</h3>
+      <p>The pipeline starts at the codebase itself. With `appsettings`, the `/health` endpoint, and the `Dockerfile` in place, the project has a clean contract for how it is configured, checked, and packaged.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 6: sequence (Step 2/3) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="3-Phase Pipeline, Step 2">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">3-Phase Pipeline</text>
+
+      <!-- CHANGE 1: connector lines -->
+      <line class="line done" x1="138" y1="190" x2="152" y2="190"/>
+      <line class="line muted" x1="248" y1="190" x2="262" y2="190"/>
+
+      <!-- CHANGE 2: phase box states (done / active / todo) -->
+      <g class="done">
+        <rect class="box" x="42" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-file-code-duotone" x="70" y="154" width="40" height="40"/>
+        <text class="sub" x="90" y="212">Phase 1</text>
+        <text class="sub" x="90" y="228">Prep Code</text>
+      </g>
+      <g class="active">
+        <rect class="box" x="152" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-git-branch-duotone" x="180" y="154" width="40" height="40"/>
+        <text class="sub" x="200" y="212">Phase 2</text>
+        <text class="sub" x="200" y="228">Build CI</text>
+      </g>
+      <g class="todo">
+        <rect class="box" x="262" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-rocket-launch-duotone" x="290" y="154" width="40" height="40"/>
+        <text class="sub" x="310" y="212">Phase 3</text>
+        <text class="sub" x="310" y="228">Add CD</text>
+      </g>
+
+      <!-- CHANGE 3: pill -->
+      <g class="pill active">
+        <rect x="110" y="334" width="180" height="32" rx="16"/>
+        <text x="200" y="355">2. Build CI workflow</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 6 · STEP BY STEP (2/3)</div>
+      <h3>Step 2: Build CI Workflow</h3>
+      <p>Once the code is ready, Phase 2 adds a GitHub Actions CI workflow. On every push or pull request, it automatically restores, builds, and runs tests so broken code is caught before merging.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 7: sequence (Step 3/3) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="3-Phase Pipeline, Step 3">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">3-Phase Pipeline</text>
+
+      <!-- CHANGE 1: connector lines -->
+      <line class="line done" x1="138" y1="190" x2="152" y2="190"/>
+      <line class="line done" x1="248" y1="190" x2="262" y2="190"/>
+
+      <!-- CHANGE 2: phase box states (done / active / todo) -->
+      <g class="done">
+        <rect class="box" x="42" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-file-code-duotone" x="70" y="154" width="40" height="40"/>
+        <text class="sub" x="90" y="212">Phase 1</text>
+        <text class="sub" x="90" y="228">Prep Code</text>
+      </g>
+      <g class="done">
+        <rect class="box" x="152" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-git-branch-duotone" x="180" y="154" width="40" height="40"/>
+        <text class="sub" x="200" y="212">Phase 2</text>
+        <text class="sub" x="200" y="228">Build CI</text>
+      </g>
+      <g class="active">
+        <rect class="box" x="262" y="140" width="96" height="100" rx="10"/>
+        <use href="#i-rocket-launch-duotone" x="290" y="154" width="40" height="40"/>
+        <text class="sub" x="310" y="212">Phase 3</text>
+        <text class="sub" x="310" y="228">Add CD</text>
+      </g>
+
+      <!-- CHANGE 3: pill -->
+      <g class="pill done">
+        <rect x="125" y="334" width="150" height="32" rx="16"/>
+        <text x="200" y="355">3. Add CD flow</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 7 · STEP BY STEP (3/3)</div>
+      <h3>Step 3: Add CD Flow</h3>
+      <p>After CI passes, Phase 3 connects the Continuous Deployment (CD) flow. It builds the Docker container and ships the verified release to the target environment automatically.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 8: analogy (Factory Assembly Line) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Analogy: Factory">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title purple" x="200" y="58">Analogy: Factory</text>
+
+      <line class="line dash muted" x1="150" y1="200" x2="266" y2="200"/>
+      <g class="yellow">
+        <use href="#i-factory-duotone" x="68" y="160" width="76" height="76"/>
+        <text class="sub" x="106" y="256">prep &amp; inspect</text>
+      </g>
+      <g class="green">
+        <use href="#i-package-duotone" x="272" y="168" width="60" height="60"/>
+        <text class="sub" x="302" y="256">ship sealed box</text>
+      </g>
+
+      <g class="pill purple">
+        <rect x="75" y="334" width="250" height="32" rx="16"/>
+        <text x="200" y="355">Prep parts, inspect, then ship</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 8 · ANALOGY <span class="badge">AI added</span></div>
+      <h3>Analogy: Factory</h3>
+      <p>A CI/CD pipeline works like a factory assembly line: you standardize the parts first (Phase 1), run automated quality inspection on every batch (CI), and only then seal and ship the package (CD).</p>
+    </div>
+  </section>
+
+  <h2>30-second answer</h2>
+  <div class="answer">
+    I planned an MVP CI/CD pipeline with AI and built it using GitHub Actions in three phases. First, I prepared the source code by moving settings and secrets into <code>appsettings</code>, adding a <code>/health</code> endpoint to check both the API and database, and creating a <code>Dockerfile</code>. Second, I built the CI workflow in GitHub Actions to automatically build and test every change. Third, I added the CD flow to deploy verified builds consistently.
+  </div>
+
+  <h2>Self-check</h2>
+  <details>
+    <summary>What are the 3 phases of this MVP CI/CD plan?</summary>
+    <p>Phase 1: preparing the source code. Phase 2: building the CI pipeline with a GitHub Actions workflow. Phase 3: adding the CD flow.</p>
+  </details>
+  <details>
+    <summary>What 3 tasks are included in Phase 1 (preparing the source code)?</summary>
+    <p>Moving settings and secrets into <code>appsettings</code>, adding a health endpoint to check the DB and API, and creating a <code>Dockerfile</code>.</p>
+  </details>
+  <details>
+    <summary>Why do we add a health endpoint that checks both the API and DB? <span class="badge">AI added</span></summary>
+    <p>Because an API process can be running while its database connection is broken. Checking both lets the platform or CD pipeline verify the app is truly ready to serve traffic.</p>
+  </details>
+  <details>
+    <summary>Why prepare the Dockerfile and config before writing the GitHub Actions workflow? <span class="badge">AI added</span></summary>
+    <p>CI/CD automates how your app is built, tested, and packaged. If secrets are hardcoded or the runtime environment isn't containerized, the workflow has no clean, repeatable artifact to deploy.</p>
+  </details>
+</main>
+</body>
+</html>

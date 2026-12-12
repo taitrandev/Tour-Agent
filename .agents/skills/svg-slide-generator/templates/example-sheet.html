@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Connection Pooling</title>
+<!-- ===== PHẦN CỐ ĐỊNH: giữ nguyên <head>, chỉ đổi <title> ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0B0B; --page: #161616; --card: #1C1C1C;
+    --green: #2DD4A4; --yellow: #F5B841; --red: #FF7A7A; --blue: #4FC3F7; --purple: #A78BFA;
+    --text: #E5E5E5; --muted: #6B6B6B; --track: #222222;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font-family: Inter, system-ui, sans-serif; line-height: 1.6; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1, h2, h3 { font-family: 'Baloo 2', Inter, sans-serif; font-weight: 800; line-height: 1.2; margin: 0; }
+  h1 { font-size: 40px; color: var(--blue); }
+  h2 { font-size: 28px; color: var(--yellow); margin: 48px 0 16px; }
+  h3 { font-size: 22px; }
+  .lead { color: #B5B5B5; margin: 8px 0 16px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: #B5B5B5; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: currentColor; margin-right: 6px; }
+  .card { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 24px; align-items: center;
+          background: var(--card); border-radius: 20px; padding: 16px; margin-top: 16px; }
+  .note p { margin: 8px 0 0; }
+  .note .num { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 10px;
+           border: 1px solid var(--purple); color: var(--purple); margin-left: 6px; vertical-align: middle; }
+  .answer { background: var(--card); border-left: 4px solid var(--green); border-radius: 12px; padding: 16px 20px; }
+  details { background: var(--card); border-radius: 12px; padding: 12px 16px; margin-top: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: #C8C8C8; }
+  code { background: #262626; padding: 1px 6px; border-radius: 6px; font-size: .92em; }
+  @media (max-width: 720px) { .card { grid-template-columns: 1fr; } }
+
+  /* ---------- Slide (SVG 400×400) ---------- */
+  svg.slide { display: block; width: 100%; height: auto; color: var(--text); }
+  .slide text { font-family: Inter, system-ui, sans-serif; fill: currentColor; }
+  .slide .bg { fill: var(--bg); }
+  .slide .title { font-family: 'Baloo 2', Inter, sans-serif; font-weight: 800; font-size: 32px; text-anchor: middle; }
+  .slide .title.sm { font-size: 26px; }
+  .slide .big { font-family: 'Baloo 2', Inter, sans-serif; font-weight: 800; font-size: 34px; text-anchor: middle; }
+  .slide .lbl { font-size: 14px; font-weight: 600; text-anchor: middle; }
+  .slide .sub { font-size: 11px; font-weight: 500; text-anchor: middle; }
+  .slide .start { text-anchor: start; }
+  .slide .end { text-anchor: end; }
+  .slide .caps { letter-spacing: .08em; font-weight: 700; }
+  .slide .box { fill: none; stroke: currentColor; stroke-width: 2; }
+  .slide .solid { fill: currentColor; }
+  .slide .track { fill: var(--track); }
+  .slide .hole { fill: var(--bg); }
+  .slide .line { fill: none; stroke: currentColor; stroke-width: 2; }
+  .slide .dash { stroke-dasharray: 6 6; }
+  .slide .pill rect { fill: var(--bg); stroke: currentColor; stroke-width: 1.5; }
+  .slide .pill text { font-size: 13px; font-weight: 600; text-anchor: middle; }
+  /* Màu theo nghĩa: đặt class lên <g> hoặc phần tử, mọi thứ bên trong ăn theo currentColor */
+  .blue { color: var(--blue); } .green { color: var(--green); } .yellow { color: var(--yellow); }
+  .red { color: var(--red); } .purple { color: var(--purple); } .text { color: var(--text); } .muted { color: var(--muted); }
+  /* Trạng thái trong chuỗi nhiều bước */
+  .done { color: var(--green); } .active { color: var(--yellow); } .todo { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ===== KHO ICON: mỗi icon khai báo 1 lần, BODY dán nguyên văn từ fetch_icons.mjs ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-database-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M216 80c0 26.51-39.4 48-88 48s-88-21.49-88-48s39.4-48 88-48s88 21.49 88 48" opacity=".2"/><path d="M128 24c-53.83 0-96 24.6-96 56v96c0 31.4 42.17 56 96 56s96-24.6 96-56V80c0-31.4-42.17-56-96-56m80 104c0 9.62-7.88 19.43-21.61 26.92C170.93 163.35 150.19 168 128 168s-42.93-4.65-58.39-13.08C55.88 147.43 48 137.62 48 128v-16.64c17.06 15 46.23 24.64 80 24.64s62.94-9.68 80-24.64ZM69.61 53.08C85.07 44.65 105.81 40 128 40s42.93 4.65 58.39 13.08C200.12 60.57 208 70.38 208 80s-7.88 19.43-21.61 26.92C170.93 115.35 150.19 120 128 120s-42.93-4.65-58.39-13.08C55.88 99.43 48 89.62 48 80s7.88-19.43 21.61-26.92m116.78 149.84C170.93 211.35 150.19 216 128 216s-42.93-4.65-58.39-13.08C55.88 195.43 48 185.62 48 176v-16.64c17.06 15 46.23 24.64 80 24.64s62.94-9.68 80-24.64V176c0 9.62-7.88 19.43-21.61 26.92"/></g></symbol>
+    <symbol id="i-taxi-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M184 176h40v24a8 8 0 0 1-8 8h-24a8 8 0 0 1-8-8ZM32 200a8 8 0 0 0 8 8h24a8 8 0 0 0 8-8v-24H32ZM194.3 60a8 8 0 0 0-6.94-4H68.64a8 8 0 0 0-6.94 4L32 112h192Z" opacity=".2"/><path d="M240 104h-11.36l-27.39-47.94A16 16 0 0 0 187.36 48h-21.94l-12-29.94A15.93 15.93 0 0 0 138.58 8h-21.16a15.93 15.93 0 0 0-14.86 10.06L90.58 48H68.64a16 16 0 0 0-13.89 8.06L27.36 104H16a8 8 0 0 0 0 16h8v80a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-16h96v16a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-80h8a8 8 0 0 0 0-16M117.42 24h21.16l9.6 24h-40.36ZM68.64 64h118.72l22.85 40H45.79ZM64 200H40v-16h24Zm128 0v-16h24v16Zm24-32H40v-48h176ZM56 144a8 8 0 0 1 8-8h16a8 8 0 0 1 0 16H64a8 8 0 0 1-8-8m112 0a8 8 0 0 1 8-8h16a8 8 0 0 1 0 16h-16a8 8 0 0 1-8-8"/></g></symbol>
+    <symbol id="i-trash-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M200 56v152a8 8 0 0 1-8 8H64a8 8 0 0 1-8-8V56Z" opacity=".2"/><path d="M216 48h-40v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H40a8 8 0 0 0 0 16h8v144a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V64h8a8 8 0 0 0 0-16M96 40a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H96Zm96 168H64V64h128Zm-80-104v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0m48 0v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0"/></g></symbol>
+    <symbol id="i-plugs-connected-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="m185 127l-58 58a24 24 0 0 1-33.94 0L71 162.91A24 24 0 0 1 71 129l58-58a24 24 0 0 1 33.94 0L185 93.09a24 24 0 0 1 0 33.91" opacity=".2"/><path d="M237.66 18.34a8 8 0 0 0-11.32 0l-52.4 52.41l-5.37-5.38a32.05 32.05 0 0 0-45.26 0L100 88.69l-6.34-6.35a8 8 0 0 0-11.32 11.32l6.35 6.34l-23.32 23.31a32 32 0 0 0 0 45.26l5.38 5.37l-52.41 52.4a8 8 0 0 0 11.32 11.32l52.4-52.41l5.37 5.38a32.06 32.06 0 0 0 45.26 0L156 167.31l6.34 6.35a8 8 0 0 0 11.32-11.32l-6.35-6.34l23.32-23.31a32 32 0 0 0 0-45.26l-5.38-5.37l52.41-52.4a8 8 0 0 0 0-11.32m-116.29 161a16 16 0 0 1-22.62 0l-22.06-22.09a16 16 0 0 1 0-22.62L100 111.31L144.69 156Zm57.94-57.94L156 144.69L111.31 100l23.32-23.31a16 16 0 0 1 22.62 0l22.06 22a16 16 0 0 1 0 22.63ZM88.57 35a8 8 0 0 1 14.86-6l8 20a8 8 0 0 1-14.86 6Zm-64 58A8 8 0 0 1 35 88.57l20 8a8 8 0 0 1-6 14.86l-20-8A8 8 0 0 1 24.57 93m206.86 70a8 8 0 0 1-10.4 4.46l-20-8a8 8 0 1 1 5.97-14.89l20 8a8 8 0 0 1 4.43 10.43m-64 58.06a8 8 0 0 1-14.86 5.94l-8-20a8 8 0 0 1 14.86-6Z"/></g></symbol>
+    <symbol id="i-handshake-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="m200 152l-40 40l-64-16l-56-40l32.68-65.37L128 56l55.32 14.63l.28 1.37H144l-45.66 44.29a8 8 0 0 0 1.38 12.42C117.23 139.9 141 139.13 160 120Z" opacity=".2"/><path d="m254.3 107.91l-25.52-51.06a16 16 0 0 0-21.47-7.15l-24.87 12.43l-52.39-13.86a8.14 8.14 0 0 0-4.1 0L73.56 62.13L48.69 49.7a16 16 0 0 0-21.47 7.15L1.7 107.9a16 16 0 0 0 7.15 21.47l27 13.51l55.49 39.63a8.1 8.1 0 0 0 2.71 1.25l64 16a8 8 0 0 0 7.6-2.1l55.07-55.08l26.42-13.21a16 16 0 0 0 7.15-21.46Zm-54.89 33.37L165 113.72a8 8 0 0 0-10.68.61C136.51 132.27 116.66 130 104 122l43.24-42h31.81l27.21 54.41ZM41.53 64L62 74.22l-25.57 51.05L16 115.06Zm116 119.13l-58.11-14.52l-49.2-35.14l28-56L128 64.28l9.8 2.59l-45 43.68l-.08.09a16 16 0 0 0 2.72 24.81c20.56 13.13 45.37 11 64.91-5L188 152.66Zm62-57.87l-25.52-51L214.47 64L240 115.06Zm-87.75 92.67a8 8 0 0 1-7.75 6.06a8 8 0 0 1-1.95-.24l-41.67-10.42a7.9 7.9 0 0 1-2.71-1.25l-26.35-18.82a8 8 0 0 1 9.3-13l25.11 17.94L126 208.24a8 8 0 0 1 5.82 9.7Z"/></g></symbol>
+    <symbol id="i-lock-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M216 96v112a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V96a8 8 0 0 1 8-8h160a8 8 0 0 1 8 8" opacity=".2"/><path d="M208 80h-32V56a48 48 0 0 0-96 0v24H48a16 16 0 0 0-16 16v112a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V96a16 16 0 0 0-16-16M96 56a32 32 0 0 1 64 0v24H96Zm112 152H48V96h160zm-68-56a12 12 0 1 1-12-12a12 12 0 0 1 12 12"/></g></symbol>
+    <symbol id="i-user-check-duotone" viewBox="0 0 256 256"><g fill="currentColor"><path d="M168 100a60 60 0 1 1-60-60a60 60 0 0 1 60 60" opacity=".2"/><path d="M144 157.68a68 68 0 1 0-71.9 0c-20.65 6.76-39.23 19.39-54.17 37.17a8 8 0 0 0 12.25 10.3C50.25 181.19 77.91 168 108 168s57.75 13.19 77.87 37.15a8 8 0 0 0 12.25-10.3c-14.94-17.78-33.52-30.41-54.12-37.17M56 100a52 52 0 1 1 52 52a52.06 52.06 0 0 1-52-52m197.66 33.66l-32 32a8 8 0 0 1-11.32 0l-16-16a8 8 0 0 1 11.32-11.32L216 148.69l26.34-26.35a8 8 0 0 1 11.32 11.32"/></g></symbol>
+  </defs>
+</svg>
+
+<main>
+  <h1>Database Connection Pooling</h1>
+  <p class="lead">Vì sao một query 2ms lại làm request mất 50ms, và connection pool giải quyết việc đó thế nào.</p>
+  <div class="legend">
+    <span class="red"><i></i>vấn đề, chi phí</span>
+    <span class="green"><i></i>giải pháp, đã xong</span>
+    <span class="yellow"><i></i>đang xét, đang chạy</span>
+    <span class="blue"><i></i>trung tính</span>
+    <span class="purple"><i></i>ví von, AI thêm</span>
+  </div>
+
+  <h2>Các slide</h2>
+
+  <!-- ============ LAYOUT: compare (so sánh 2 đại lượng bằng thanh) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="2ms hay 50ms?">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title yellow" x="200" y="58">2ms hay 50ms?</text>
+
+      <text class="lbl start text" x="40" y="140">Database query</text>
+      <text class="lbl end green" x="360" y="140">2 ms</text>
+      <rect class="track" x="40" y="152" width="320" height="14" rx="7"/>
+      <rect class="solid green" x="40" y="152" width="14" height="14" rx="7"/>
+
+      <text class="lbl start text" x="40" y="220">Cả request</text>
+      <text class="lbl end red" x="360" y="220">50 ms</text>
+      <rect class="track" x="40" y="232" width="320" height="14" rx="7"/>
+      <rect class="solid red" x="40" y="232" width="320" height="14" rx="7"/>
+
+      <g class="pill yellow">
+        <rect x="110" y="334" width="180" height="32" rx="16"/>
+        <text x="200" y="355">48ms kia đi đâu?</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 1 · CÂU HỎI MỞ ĐẦU</div>
+      <h3>2ms hay 50ms?</h3>
+      <p>Câu query chỉ chạy 2ms, nhưng người dùng phải chờ 50ms. Phần chênh 48ms không nằm ở query, mà nằm ở việc chuẩn bị trước khi query chạy được.</p>
+    </div>
+  </section>
+
+  <!-- ============ LAYOUT: flow (A nối tới B) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Kết nối trước đã">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">Kết nối trước đã</text>
+
+      <g class="blue">
+        <rect class="box" x="40" y="150" width="110" height="80" rx="10"/>
+        <text class="lbl text" x="95" y="187">App</text>
+        <text class="sub caps" x="95" y="207">QUERY</text>
+      </g>
+      <line class="line dash muted" x1="150" y1="190" x2="254" y2="190"/>
+      <circle class="solid blue" cx="185" cy="190" r="7"/>
+      <circle class="solid yellow" cx="219" cy="190" r="7"/>
+      <g class="yellow">
+        <use href="#i-database-duotone" x="258" y="154" width="72" height="72"/>
+        <text class="lbl" x="294" y="246">DB</text>
+      </g>
+
+      <g class="pill blue">
+        <rect x="90" y="334" width="220" height="32" rx="16"/>
+        <text x="200" y="355">Có kết nối rồi mới query được</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 2 · CƠ CHẾ</div>
+      <h3>Kết nối trước đã</h3>
+      <p>App không thể gửi query thẳng tới database. Nó phải mở một kết nối trước, rồi query mới đi qua kết nối đó.</p>
+    </div>
+  </section>
+
+  <!-- ============ LAYOUT: stages (hàng các bước, có icon) ============
+       Dùng cho chuỗi trạng thái: đổi class "blue" của từng <g> thành done / active / todo. -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="4 bước thiết lập">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">4 bước thiết lập</text>
+
+      <line class="line muted" x1="108" y1="186" x2="120" y2="186"/>
+      <line class="line muted" x1="194" y1="186" x2="206" y2="186"/>
+      <line class="line muted" x1="280" y1="186" x2="292" y2="186"/>
+      <g class="blue">
+        <rect class="box" x="34" y="140" width="74" height="92" rx="10"/>
+        <use href="#i-plugs-connected-duotone" x="53" y="154" width="36" height="36"/>
+        <text class="sub text" x="71" y="214">Mạng</text>
+      </g>
+      <g class="blue">
+        <rect class="box" x="120" y="140" width="74" height="92" rx="10"/>
+        <use href="#i-handshake-duotone" x="139" y="154" width="36" height="36"/>
+        <text class="sub text" x="157" y="214">Handshake</text>
+      </g>
+      <g class="blue">
+        <rect class="box" x="206" y="140" width="74" height="92" rx="10"/>
+        <use href="#i-lock-duotone" x="225" y="154" width="36" height="36"/>
+        <text class="sub text" x="243" y="214">Mã hóa</text>
+      </g>
+      <g class="blue">
+        <rect class="box" x="292" y="140" width="74" height="92" rx="10"/>
+        <use href="#i-user-check-duotone" x="311" y="154" width="36" height="36"/>
+        <text class="sub text" x="329" y="214">Đăng nhập</text>
+      </g>
+
+      <g class="pill red">
+        <rect x="95" y="334" width="210" height="32" rx="16"/>
+        <text x="200" y="355">Bước nào cũng tốn thời gian</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 3 · CƠ CHẾ</div>
+      <h3>4 bước thiết lập</h3>
+      <p>Mở một kết nối gồm bốn việc: mở kết nối mạng (TCP), handshake với database, thiết lập mã hóa (TLS) và đăng nhập. Mỗi việc là vài lượt đi về trên mạng.</p>
+    </div>
+  </section>
+
+  <!-- ============ LAYOUT: ratio (một thanh chia tỉ lệ) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Request nào cũng vậy">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title red" x="200" y="58">Request nào cũng vậy</text>
+
+      <text class="lbl start red" x="40" y="172">Kết nối (48ms)</text>
+      <text class="lbl end green" x="360" y="172">Query (2ms)</text>
+      <rect class="solid red" x="40" y="186" width="302" height="30" rx="8"/>
+      <rect class="solid green" x="346" y="186" width="14" height="30" rx="5"/>
+
+      <g class="pill red">
+        <rect x="85" y="334" width="230" height="32" rx="16"/>
+        <text x="200" y="355">Phần lớn thời gian là để kết nối</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 4 · VẤN ĐỀ</div>
+      <h3>Request nào cũng vậy</h3>
+      <p>Nếu mỗi request tự mở rồi đóng kết nối, thì request nào cũng trả đủ 48ms thiết lập cho 2ms làm việc thật. Các con số ở đây chỉ để minh họa tỉ lệ.</p>
+    </div>
+  </section>
+
+  <!-- ============ LAYOUT: analogy (cảnh ví von bằng icon lớn) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Ví von: Taxi">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title purple" x="200" y="58">Ví von: Taxi</text>
+
+      <line class="line dash muted" x1="50" y1="232" x2="286" y2="232"/>
+      <use class="yellow" href="#i-taxi-duotone" x="150" y="160" width="76" height="76"/>
+      <g class="red">
+        <use href="#i-trash-duotone" x="296" y="176" width="60" height="60"/>
+        <text class="sub" x="326" y="256">đi xong là vứt</text>
+      </g>
+
+      <g class="pill purple">
+        <rect x="95" y="334" width="210" height="32" rx="16"/>
+        <text x="200" y="355">Mỗi chuyến mua một xe mới</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 5 · VÍ VON <span class="badge">AI thêm</span></div>
+      <h3>Ví von: Taxi</h3>
+      <p>Mở kết nối mới cho mỗi request giống như mua một chiếc xe mới cho mỗi chuyến đi rồi vứt xe sau khi tới nơi. Chuyến đi thì ngắn, phần tốn kém là chiếc xe.</p>
+    </div>
+  </section>
+
+  <!-- ============ LAYOUT: slots (hộp chứa nhiều ô giống nhau) ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Connection Pool">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title green" x="200" y="58">Connection Pool</text>
+
+      <g class="green">
+        <rect class="box" x="40" y="130" width="320" height="130" rx="14"/>
+        <text class="sub caps" x="200" y="160">POOL SẴN SÀNG</text>
+        <rect class="solid" x="84" y="185" width="40" height="40" rx="10"/><circle class="hole" cx="104" cy="205" r="5"/>
+        <rect class="solid" x="148" y="185" width="40" height="40" rx="10"/><circle class="hole" cx="168" cy="205" r="5"/>
+        <rect class="solid" x="212" y="185" width="40" height="40" rx="10"/><circle class="hole" cx="232" cy="205" r="5"/>
+        <rect class="solid" x="276" y="185" width="40" height="40" rx="10"/><circle class="hole" cx="296" cy="205" r="5"/>
+      </g>
+
+      <g class="pill green">
+        <rect x="100" y="334" width="200" height="32" rx="16"/>
+        <text x="200" y="355">Mở sẵn, dùng lại nhiều lần</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 6 · GIẢI PHÁP</div>
+      <h3>Connection Pool</h3>
+      <p>Pool là một nhóm kết nối được mở sẵn và giữ nguyên. Chi phí thiết lập chỉ trả một lần, sau đó các request dùng lại những kết nối này.</p>
+    </div>
+  </section>
+
+  <!-- ============ LAYOUT: sequence (cùng một khung, mỗi slide một trạng thái) ============
+       Slide 7, 8, 9 là COPY của nhau. Chỉ 3 chỗ đánh dấu ĐỔI được phép khác. -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Mượn và trả, bước 1">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">Mượn &amp; Trả</text>
+
+      <g class="blue">
+        <rect class="box" x="30" y="96" width="120" height="56" rx="10"/>
+        <text class="lbl text" x="90" y="129">Request</text>
+      </g>
+      <g class="green">
+        <use href="#i-database-duotone" x="282" y="92" width="64" height="64"/>
+        <rect class="box" x="50" y="216" width="300" height="84" rx="14"/>
+        <text class="sub caps muted" x="200" y="237">POOL</text>
+        <rect class="solid" x="92" y="250" width="36" height="36" rx="9"/><circle class="hole" cx="110" cy="268" r="5"/>
+        <rect class="solid" x="272" y="250" width="36" height="36" rx="9"/><circle class="hole" cx="290" cy="268" r="5"/>
+      </g>
+      <!-- ĐỔI 1: đường nối Request–DB -->
+      <line class="line dash muted" x1="150" y1="124" x2="278" y2="124"/>
+      <!-- ĐỔI 2: ô giữa của pool + vị trí kết nối đang được mượn -->
+      <rect class="box dash muted" x="182" y="250" width="36" height="36" rx="9"/>
+      <g class="active"><rect class="solid" x="72" y="162" width="36" height="36" rx="9"/><circle class="hole" cx="90" cy="180" r="5"/></g>
+      <!-- ĐỔI 3: nhãn -->
+      <g class="pill active">
+        <rect x="125" y="334" width="150" height="32" rx="16"/>
+        <text x="200" y="355">1. Mượn kết nối</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 7 · CHẠY TỪNG BƯỚC (1/3)</div>
+      <h3>Mượn</h3>
+      <p>Khi có request, app không mở kết nối mới mà lấy một kết nối đang rảnh ra khỏi pool. Ô đó trong pool tạm thời trống.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Mượn và trả, bước 2">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">Mượn &amp; Trả</text>
+
+      <g class="blue">
+        <rect class="box" x="30" y="96" width="120" height="56" rx="10"/>
+        <text class="lbl text" x="90" y="129">Request</text>
+      </g>
+      <g class="green">
+        <use href="#i-database-duotone" x="282" y="92" width="64" height="64"/>
+        <rect class="box" x="50" y="216" width="300" height="84" rx="14"/>
+        <text class="sub caps muted" x="200" y="237">POOL</text>
+        <rect class="solid" x="92" y="250" width="36" height="36" rx="9"/><circle class="hole" cx="110" cy="268" r="5"/>
+        <rect class="solid" x="272" y="250" width="36" height="36" rx="9"/><circle class="hole" cx="290" cy="268" r="5"/>
+      </g>
+      <!-- ĐỔI 1: đường nối Request–DB -->
+      <line class="line active" x1="150" y1="124" x2="278" y2="124"/>
+      <!-- ĐỔI 2: ô giữa của pool + vị trí kết nối đang được mượn -->
+      <rect class="box dash muted" x="182" y="250" width="36" height="36" rx="9"/>
+      <g class="active"><rect class="solid" x="296" y="162" width="36" height="36" rx="9"/><circle class="hole" cx="314" cy="180" r="5"/></g>
+      <!-- ĐỔI 3: nhãn -->
+      <g class="pill active">
+        <rect x="130" y="334" width="140" height="32" rx="16"/>
+        <text x="200" y="355">2. Chạy query</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 8 · CHẠY TỪNG BƯỚC (2/3)</div>
+      <h3>Query</h3>
+      <p>Query chạy ngay trên kết nối vừa mượn. Không còn bước thiết lập nào, nên request chỉ tốn thời gian của chính query.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Mượn và trả, bước 3">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title blue" x="200" y="58">Mượn &amp; Trả</text>
+
+      <g class="blue">
+        <rect class="box" x="30" y="96" width="120" height="56" rx="10"/>
+        <text class="lbl text" x="90" y="129">Request</text>
+      </g>
+      <g class="green">
+        <use href="#i-database-duotone" x="282" y="92" width="64" height="64"/>
+        <rect class="box" x="50" y="216" width="300" height="84" rx="14"/>
+        <text class="sub caps muted" x="200" y="237">POOL</text>
+        <rect class="solid" x="92" y="250" width="36" height="36" rx="9"/><circle class="hole" cx="110" cy="268" r="5"/>
+        <rect class="solid" x="272" y="250" width="36" height="36" rx="9"/><circle class="hole" cx="290" cy="268" r="5"/>
+      </g>
+      <!-- ĐỔI 1: đường nối Request–DB -->
+      <line class="line dash muted" x1="150" y1="124" x2="278" y2="124"/>
+      <!-- ĐỔI 2: ô giữa của pool + vị trí kết nối đang được mượn -->
+      <g class="done"><rect class="solid" x="182" y="250" width="36" height="36" rx="9"/><circle class="hole" cx="200" cy="268" r="5"/></g>
+      <!-- ĐỔI 3: nhãn -->
+      <g class="pill done">
+        <rect x="130" y="334" width="140" height="32" rx="16"/>
+        <text x="200" y="355">3. Trả về pool</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 9 · CHẠY TỪNG BƯỚC (3/3)</div>
+      <h3>Trả</h3>
+      <p>Xong việc, kết nối không bị đóng mà được trả lại pool, vẫn mở, để request sau dùng tiếp.</p>
+    </div>
+  </section>
+
+  <!-- ============ LAYOUT: before-after (2 cột đối chiếu, dùng cho "vì sao") ============ -->
+  <section class="card">
+    <svg class="slide" viewBox="0 0 400 400" role="img" aria-label="Vì sao dùng pool?">
+      <rect class="bg" width="400" height="400" rx="16"/>
+      <text class="title green" x="200" y="58">Vì sao dùng pool?</text>
+
+      <g class="red">
+        <rect class="box" x="30" y="100" width="160" height="200" rx="10"/>
+        <text class="lbl" x="110" y="130">Không pool</text>
+        <text class="big" x="110" y="200">50ms</text>
+        <text class="sub text" x="110" y="238">mỗi request mở + đóng</text>
+        <text class="sub text" x="110" y="262">kết nối không giới hạn</text>
+      </g>
+      <g class="green">
+        <rect class="box" x="210" y="100" width="160" height="200" rx="10"/>
+        <text class="lbl" x="290" y="130">Có pool</text>
+        <text class="big" x="290" y="200">~2ms</text>
+        <text class="sub text" x="290" y="238">dùng lại kết nối</text>
+        <text class="sub text" x="290" y="262">số kết nối có trần</text>
+      </g>
+
+      <g class="pill green">
+        <rect x="90" y="334" width="220" height="32" rx="16"/>
+        <text x="200" y="355">Trả phí thiết lập đúng một lần</text>
+      </g>
+    </svg>
+    <div class="note">
+      <div class="num">SLIDE 10 · VÌ SAO <span class="badge">AI thêm</span></div>
+      <h3>Vì sao dùng pool?</h3>
+      <p>Có hai lợi ích. Một là nhanh hơn, vì bỏ được chi phí thiết lập ở mỗi request. Hai là bảo vệ database, vì pool đặt trần cho số kết nối mở cùng lúc.</p>
+    </div>
+  </section>
+
+  <h2>Trả lời trong 30 giây</h2>
+  <div class="answer">
+    Mở một kết nối tới database tốn nhiều bước: kết nối mạng, handshake, mã hóa, đăng nhập. Nếu mỗi request tự mở và đóng kết nối thì phần lớn thời gian là để thiết lập, không phải để query. Connection pool giữ sẵn một nhóm kết nối đã mở; request mượn một kết nối, chạy query, rồi trả lại. Nhờ vậy request nhanh hơn và số kết nối tới database luôn có giới hạn.
+  </div>
+
+  <h2>Tự kiểm tra</h2>
+  <details>
+    <summary>Vì sao request mất 50ms trong khi query chỉ 2ms?</summary>
+    <p>Vì thời gian còn lại dùng để mở kết nối: kết nối mạng, handshake, mã hóa và đăng nhập.</p>
+  </details>
+  <details>
+    <summary>Connection pool là gì và hoạt động thế nào?</summary>
+    <p>Là một nhóm kết nối được mở sẵn. Request mượn một kết nối, chạy query, rồi trả lại pool thay vì đóng nó.</p>
+  </details>
+  <details>
+    <summary>Ngoài tốc độ, pool còn giúp gì? <span class="badge">AI thêm</span></summary>
+    <p>Pool giới hạn số kết nối mở cùng lúc, nên database không bị quá tải kết nối khi lượng request tăng đột biến.</p>
+  </details>
+  <details>
+    <summary>Đặt pool quá nhỏ hoặc quá lớn thì sao? <span class="badge">AI thêm</span></summary>
+    <p>Quá nhỏ thì request phải xếp hàng chờ kết nối rảnh. Quá lớn thì tốn bộ nhớ ở database và có thể chạm giới hạn kết nối của nó.</p>
+  </details>
+</main>
+</body>
+</html>
