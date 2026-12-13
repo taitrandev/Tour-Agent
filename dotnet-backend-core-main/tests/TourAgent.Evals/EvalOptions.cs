@@ -26,7 +26,7 @@ public sealed record EvalOptions(
         string? category = null;
         string? caseId = null;
         var repeat = 1;
-        var outputDirectory = "eval-results";
+        var outputDirectory = ResolveDefaultOutputDirectory();
 
         for (var index = 0; index < args.Length; index++)
         {
@@ -59,5 +59,52 @@ public sealed record EvalOptions(
         }
 
         return new EvalOptions(category, caseId, repeat, outputDirectory, Path.Combine(AppContext.BaseDirectory, "cases"));
+    }
+
+    /// <summary>
+    /// Xác định thư mục mặc định lưu kết quả eval: ưu tiên <c>eval-results</c> bên trong project <c>TourAgent.Evals</c>.
+    /// </summary>
+    /// <returns>Đường dẫn tuyệt đối tới thư mục <c>eval-results</c>.</returns>
+    private static string ResolveDefaultOutputDirectory()
+    {
+        var projectDirectory = FindEvalsProjectDirectory();
+        return Path.Combine(projectDirectory ?? AppContext.BaseDirectory, "eval-results");
+    }
+
+    /// <summary>
+    /// Dò tìm thư mục gốc của project <c>TourAgent.Evals</c> (chứa file <c>TourAgent.Evals.csproj</c>).
+    /// </summary>
+    /// <returns>Đường dẫn thư mục project nếu tìm thấy, ngược lại trả về null.</returns>
+    private static string? FindEvalsProjectDirectory()
+    {
+        // Ưu tiên đi ngược từ thư mục thực thi (bin/Debug/net10.0) lên để tìm TourAgent.Evals.csproj.
+        var current = new DirectoryInfo(AppContext.BaseDirectory);
+        for (var depth = 0; depth < 6 && current is not null; depth++, current = current.Parent)
+        {
+            if (File.Exists(Path.Combine(current.FullName, "TourAgent.Evals.csproj")))
+            {
+                return current.FullName;
+            }
+        }
+
+        // Dự phòng: tìm từ thư mục làm việc hiện tại (khi chạy từ root repo hoặc thư mục backend).
+        var candidateRelativePaths = new[]
+        {
+            "TourAgent.Evals.csproj",
+            Path.Combine("tests", "TourAgent.Evals", "TourAgent.Evals.csproj"),
+            Path.Combine("dotnet-backend-core-main", "tests", "TourAgent.Evals", "TourAgent.Evals.csproj")
+        };
+
+        var workingDirectory = Directory.GetCurrentDirectory();
+        foreach (var relativePath in candidateRelativePaths)
+        {
+            var fullPath = Path.Combine(workingDirectory, relativePath);
+            if (File.Exists(fullPath))
+            {
+                return Path.GetDirectoryName(fullPath);
+            }
+        }
+
+        return null;
     }
 }

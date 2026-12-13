@@ -29,10 +29,12 @@ dotnet run --project dotnet-backend-core-main/tests/TourAgent.Evals -- --categor
 dotnet run --project dotnet-backend-core-main/tests/TourAgent.Evals -- --case price-001 --repeat 3
 ```
 
-Kết quả JSON chi tiết được xuất ra thư mục `eval-results/eval-{timestamp}.json`.
+Kết quả JSON chi tiết được xuất ra thư mục `dotnet-backend-core-main/tests/TourAgent.Evals/eval-results/eval-{timestamp}.json` (có thể đổi bằng `--out <path>`).
 - Exit code `0`: 100% pass.
 - Exit code `1`: có ít nhất 1 case fail.
 - Exit code `2`: lỗi cấu hình hoặc hạ tầng.
+
+> **Xem kết quả trực quan (không cần mở JSON thô)**: Double-click mở trực tiếp file `dotnet-backend-core-main/tests/TourAgent.Evals/eval-viewer.html` trên trình duyệt — trang tự động nạp danh sách kết quả từ `eval-results/manifest.js` (hoặc bấm **Chọn thư mục** / kéo-thả file JSON bất kỳ để xem thêm).
 
 ## 3. Tùy chọn Override (nếu cần chạy DB/Key khác mặc định)
 

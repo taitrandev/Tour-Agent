@@ -61,6 +61,8 @@
 ---
 
 ## 📝 Nhật Ký Hoạt Động (Work Log)
+- **2026-12-13**:
+  - **Cố Định Thư Mục Output Của `TourAgent.Evals`**: Cập nhật `EvalOptions.ResolveDefaultOutputDirectory()` để mặc định ghi báo cáo vào `dotnet-backend-core-main/tests/TourAgent.Evals/eval-results` thay vì phụ thuộc working directory hiện tại (có thể vẫn override qua `--out`).
 - **2026-11-26**:
   - **Tối Giản Hóa Dockerfiles (YAGNI): Loại Bỏ Cache Mounts, Giữ Chuẩn GHA Remote Layer Cache**:
     - **Lý do**: Cache mounts (`--mount=type=cache`) trong Dockerfile làm cú pháp trở nên phức tạp, khó đọc, dễ gây lỗi dependency resolution (`NETSDK1064`) ở các stage biên dịch nếu thiếu đồng bộ. Trong khi đó, việc kết hợp Docker Layer Cache tự nhiên (`COPY manifests` + `RUN restore`) cùng BuildKit GitHub Actions Cache (`type=gha,mode=max`) với Dual-Scope đã giải quyết trọn vẹn 80/20 bài toán tốc độ CI mà không cần bất kỳ cú pháp tùy biến nào trong Dockerfile.
