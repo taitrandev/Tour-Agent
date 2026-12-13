@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Project eval NGOÀI TourAgent.slnx: gọi LLM thật nên chậm/tốn tiền, chạy thủ công. -->
   <PropertyGroup>
@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <None Include="cases\*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="cases" />
+    <None Include="..\..\db\eval_seed.sql" CopyToOutputDirectory="PreserveNewest" Link="db\eval_seed.sql" />
   </ItemGroup>
 
 </Project>

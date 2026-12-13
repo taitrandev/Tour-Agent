@@ -17,7 +17,16 @@ try
     using var cancellation = new CancellationTokenSource();
     Console.CancelKeyPress += (_, eventArgs) => { eventArgs.Cancel = true; cancellation.Cancel(); };
 
-    var results = await new EvalRunner(services).RunAsync(cases, options.Repeat, cancellation.Token);
+    var results = new List<TourAgent.Evals.Models.EvalCaseResult>();
+    try
+    {
+        results.AddRange(await new EvalRunner(services).RunAsync(cases, options.Repeat, cancellation.Token));
+    }
+    finally
+    {
+        // Luôn khôi phục dữ liệu seed sau khi chạy xong (kể cả khi có lỗi hoặc Ctrl+C) để DB schema eval luôn sạch.
+        await EvalHost.ResetSeedDatabaseAsync(CancellationToken.None);
+    }
 
     EvalReportWriter.PrintSummary(results);
     Console.WriteLine($"Báo cáo: {EvalReportWriter.WriteJson(results, options.OutputDirectory)}");

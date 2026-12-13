@@ -84,6 +84,63 @@ public static class EvalHost
     }
 
     /// <summary>
+    /// Thực thi <c>db/eval_seed.sql</c> trên schema <c>eval</c> để đưa toàn bộ dữ liệu về trạng thái seed chuẩn.
+    /// </summary>
+    /// <param name="cancellationToken">Token hủy.</param>
+    /// <exception cref="FileNotFoundException">Không tìm thấy file <c>db/eval_seed.sql</c>.</exception>
+    public static async Task ResetSeedDatabaseAsync(CancellationToken cancellationToken = default)
+    {
+        var seedPath = ResolveSeedSqlPath();
+        var seedSql = await File.ReadAllTextAsync(seedPath, cancellationToken);
+        var evalConnectionString = ResolveEvalConnectionString();
+
+        await using var connection = new NpgsqlConnection(evalConnectionString);
+        await connection.OpenAsync(cancellationToken);
+
+        await using var command = new NpgsqlCommand(seedSql, connection);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Tìm đường dẫn file <c>eval_seed.sql</c> trong thư mục output hoặc đi ngược từ thư mục chạy hiện tại.
+    /// </summary>
+    /// <returns>Đường dẫn tuyệt đối tới file <c>eval_seed.sql</c>.</returns>
+    /// <exception cref="FileNotFoundException">Khi không tìm thấy file.</exception>
+    private static string ResolveSeedSqlPath()
+    {
+        var outputSeedPath = Path.Combine(AppContext.BaseDirectory, "db", "eval_seed.sql");
+        if (File.Exists(outputSeedPath))
+        {
+            return outputSeedPath;
+        }
+
+        var candidateRelativePaths = new[]
+        {
+            Path.Combine("db", "eval_seed.sql"),
+            Path.Combine("dotnet-backend-core-main", "db", "eval_seed.sql")
+        };
+
+        var searchRoots = new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory };
+        foreach (var root in searchRoots)
+        {
+            var current = new DirectoryInfo(root);
+            for (var depth = 0; depth < 8 && current is not null; depth++, current = current.Parent)
+            {
+                foreach (var relativePath in candidateRelativePaths)
+                {
+                    var fullPath = Path.Combine(current.FullName, relativePath);
+                    if (File.Exists(fullPath))
+                    {
+                        return fullPath;
+                    }
+                }
+            }
+        }
+
+        throw new FileNotFoundException("Không tìm thấy file db/eval_seed.sql để reset dữ liệu schema eval.", outputSeedPath);
+    }
+
+    /// <summary>
     /// Tìm DefaultConnection (ưu tiên env EVAL_DB_CONNECTION, sau đó đến appsettings.Development.json / appsettings.json của TourAgent.Api)
     /// và ép cứng SearchPath=eval để cô lập hoàn toàn khỏi schema public.
     /// </summary>

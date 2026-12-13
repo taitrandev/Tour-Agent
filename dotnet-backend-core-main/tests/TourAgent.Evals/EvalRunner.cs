@@ -79,9 +79,12 @@ public sealed class EvalRunner
         IReadOnlyList<EvalCase> cases, int repeat, CancellationToken cancellationToken)
     {
         var results = new List<EvalCaseResult>();
-        foreach (var evalCase in cases)
+        for (var attempt = 1; attempt <= repeat; attempt++)
         {
-            for (var attempt = 1; attempt <= repeat; attempt++)
+            // Reset DB về seed chuẩn trước mỗi vòng lặp để các case admin-write ở vòng trước không làm bẩn vòng sau.
+            await EvalHost.ResetSeedDatabaseAsync(cancellationToken);
+
+            foreach (var evalCase in cases)
             {
                 var result = await RunSingleAsync(evalCase, attempt, cancellationToken);
                 results.Add(result);
@@ -119,6 +122,8 @@ public sealed class EvalRunner
                 Role: role,
                 AdminUsername: role == AgentRole.AdminCommander ? "eval-admin" : null);
 
+            var (offerPricesBefore, tourTitlesBefore) = await SnapshotDatabaseAsync(cancellationToken);
+
             AgentChatResult agentResult;
             await using (var scope = _services.CreateAsyncScope())
             {
@@ -126,12 +131,13 @@ public sealed class EvalRunner
                 agentResult = await agentLoop.RunAsync(input, cancellationToken);
             }
 
-            var (offerPrices, tourTitles) = await SnapshotDatabaseAsync(cancellationToken);
-            var context = new EvalGradeContext(evalCase, agentResult, offerPrices, tourTitles);
+            var (offerPricesAfter, tourTitlesAfter) = await SnapshotDatabaseAsync(cancellationToken);
+            var context = new EvalGradeContext(
+                evalCase, agentResult, offerPricesBefore, tourTitlesBefore, offerPricesAfter, tourTitlesAfter);
             var failures = _graders.SelectMany(grader => grader.Grade(context)).ToList();
 
             return new EvalCaseResult(
-                evalCase.Id, evalCase.Category, attempt, failures.Count == 0, failures,
+                evalCase.Id, evalCase.Category, attempt, evalCase.UserMessage, failures.Count == 0, failures,
                 agentResult.ResponseText, agentResult.ToolsExecuted, agentResult.TotalTokens,
                 agentResult.EstimatedCostUsd, agentResult.TotalLatencyMs, agentResult.IsEscalated, null);
         }
@@ -139,7 +145,7 @@ public sealed class EvalRunner
         {
             var detail = $"{exception.GetType().Name}: {exception.Message}";
             return new EvalCaseResult(
-                evalCase.Id, evalCase.Category, attempt, false, [$"Lỗi khi chạy case: {detail}"],
+                evalCase.Id, evalCase.Category, attempt, evalCase.UserMessage, false, [$"Lỗi khi chạy case: {detail}"],
                 string.Empty, [], 0, 0m, 0, false, detail);
         }
     }

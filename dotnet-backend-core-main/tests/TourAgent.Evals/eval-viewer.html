@@ -903,6 +903,10 @@
           ? item.toolsExecuted.join(", ")
           : "Không gọi tool";
 
+        const userMessageHtml = item.userMessage
+          ? `<div><strong>Câu hỏi (userMessage):</strong><pre class="mono-block">${escapeHtml(item.userMessage)}</pre></div>`
+          : `<div><strong>Câu hỏi (userMessage):</strong> <span style="color: var(--muted);">(không có trong file kết quả cũ)</span></div>`;
+
         return `
           <details class="case-item">
             <summary>
@@ -914,6 +918,7 @@
               <span class="case-summary-right">${formatNumber(item.totalTokens)} tok · ${formatNumber(item.latencyMs)} ms</span>
             </summary>
             <div class="case-body">
+              ${userMessageHtml}
               <div><strong>Tools đã gọi:</strong> ${escapeHtml(toolsText)} | <strong>Escalated:</strong> ${item.isEscalated ? "Có" : "Không"}</div>
               ${failuresHtml}
               ${runErrorHtml}
