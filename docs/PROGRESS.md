@@ -62,6 +62,11 @@
 
 ## 📝 Nhật Ký Hoạt Động (Work Log)
 - **2026-12-13**:
+  - **Hiển Thị Danh Sách Tour Dạng Carousel Trên Trang Chủ (`LandingPage.tsx`)**:
+    - Tạo component [TourCarousel.tsx](file:///d:/github/Tour-Agent/tour-agent-frontend/src/components/client/TourCarousel.tsx) sử dụng CSS Scroll-Snap (`snap-x snap-mandatory`) + nút điều hướng Prev/Next từ `lucide-react` (không cài thêm thư viện ngoài).
+    - Hiển thị các trường từ API `GET /api/v1/travels/search`: hình ảnh (có fallback), `code`, `durationDays`/`durationNights`, `name`, `destination`, `priceFrom` kèm Shimmer Skeleton khi đang tải và thông báo lỗi + nút thử lại khi API lỗi.
+    - Tích hợp `<TourCarousel />` vào [LandingPage.tsx](file:///d:/github/Tour-Agent/tour-agent-frontend/src/pages/LandingPage.tsx) với điều hướng `<Link to="/tour/:slug">` (ví dụ `/tour/tour-jp-8635`).
+    - Kiểm thử: Frontend `npm.cmd run lint` (0 errors) và `npm.cmd run build` (`tsc -b && vite build`) pass 100%.
   - **Cố Định Thư Mục Output Của `TourAgent.Evals`**: Cập nhật `EvalOptions.ResolveDefaultOutputDirectory()` để mặc định ghi báo cáo vào `dotnet-backend-core-main/tests/TourAgent.Evals/eval-results` thay vì phụ thuộc working directory hiện tại (có thể vẫn override qua `--out`).
 - **2026-11-26**:
   - **Tối Giản Hóa Dockerfiles (YAGNI): Loại Bỏ Cache Mounts, Giữ Chuẩn GHA Remote Layer Cache**:

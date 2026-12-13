@@ -442,9 +442,9 @@ export const TourProductPage: React.FC = () => {
     ...(hasOfferSection
       ? [{ id: 'offer', label: hasMultipleOffers ? 'Các Gói Ưu Đãi' : 'Đặc Quyền Offer' }]
       : []),
-    ...(hasPolicies ? [{ id: 'policies', label: 'Chính Sách & Cam Kết' }] : []),
-    ...(departures.length > 0 ? [{ id: 'departures', label: 'Lịch Bay & Giá' }] : []),
-    ...(faqs.length > 0 ? [{ id: 'faq', label: 'Câu Hỏi FAQ' }] : []),
+    ...(hasPolicies ? [{ id: 'policies', label: 'Chính Sách' }] : []),
+    ...(departures.length > 0 ? [{ id: 'departures', label: 'Lịch Bay' }] : []),
+    ...(faqs.length > 0 ? [{ id: 'faq', label: 'Câu Hỏi' }] : []),
     ...(reviews.length > 0 ? [{ id: 'reviews', label: 'Đánh Giá' }] : []),
   ];
 
