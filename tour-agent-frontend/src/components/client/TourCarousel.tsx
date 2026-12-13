@@ -56,27 +56,36 @@ export const TourCarousel: React.FC<TourCarouselProps> = ({
     });
   };
 
-  // Trạng thái đang tải dữ liệu: hiển thị Shimmer Skeleton (Zero-FOUC)
+  // Trạng thái đang tải dữ liệu: hiển thị thông báo cold-start Azure + Shimmer Skeleton (Zero-FOUC)
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {[1, 2, 3].map((skeletonIndex) => (
-          <div
-            key={skeletonIndex}
-            className="glass-card rounded-2xl overflow-hidden border border-white/10 animate-pulse"
-          >
-            <div className="h-52 bg-slate-800/80" />
-            <div className="p-5 space-y-3">
-              <div className="h-3 w-1/3 bg-slate-800 rounded" />
-              <div className="h-5 w-4/5 bg-slate-800 rounded" />
-              <div className="h-4 w-2/3 bg-slate-800 rounded" />
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between">
-                <div className="h-6 w-28 bg-slate-800 rounded" />
-                <div className="h-9 w-24 bg-slate-800 rounded-xl" />
+      <div className="space-y-6">
+        <div className="flex justify-center">
+          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-900/80 backdrop-blur-md border border-amber-500/35 text-amber-300 text-xs sm:text-sm font-medium shadow-lg">
+            <span className="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+            <span>Waiting for Azure Cloud Service to start...</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3].map((skeletonIndex) => (
+            <div
+              key={skeletonIndex}
+              className="glass-card rounded-2xl overflow-hidden border border-white/10 animate-pulse"
+            >
+              <div className="h-52 bg-slate-800/80" />
+              <div className="p-5 space-y-3">
+                <div className="h-3 w-1/3 bg-slate-800 rounded" />
+                <div className="h-5 w-4/5 bg-slate-800 rounded" />
+                <div className="h-4 w-2/3 bg-slate-800 rounded" />
+                <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+                  <div className="h-6 w-28 bg-slate-800 rounded" />
+                  <div className="h-9 w-24 bg-slate-800 rounded-xl" />
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     );
   }

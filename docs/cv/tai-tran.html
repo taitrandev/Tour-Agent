@@ -230,10 +230,10 @@
 
   /* ---------- Cột phải ---------- */
   .right {
-    width: 59%;
-    flex: 0 0 59%;
+    width: 61%;
+    flex: 0 0 61%;
     position: relative;
-    padding: 10mm 7mm 6mm 8mm;
+    padding: 10mm 5mm 6mm 5mm;
     background: linear-gradient(155deg, #ffffff 0%, #f2f7f9 55%, #e9f1f5 100%);
     display: flex;
     flex-direction: column;
@@ -309,6 +309,22 @@
     color: var(--teal-dark);
     margin-bottom: 1.5mm;
   }
+  .t-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1mm 2.5mm;
+    margin: -.3mm 0 1.8mm;
+    font-size: 9pt;
+    color: var(--muted);
+  }
+  .t-links a {
+    color: var(--teal);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .t-links a:hover { color: var(--teal-dark); }
   .t-projects { display: grid; gap: 4mm; }
   .t-head + .t-projects { margin-top: 1.6mm; }
   .t-project { break-inside: avoid; page-break-inside: avoid; }
@@ -375,7 +391,7 @@
         <!-- ===== Cột trái ===== -->
         <aside class="left">
           <h1 class="name" contenteditable="true" spellcheck="false">Trần Tiến Tài</h1>
-          <p class="role" contenteditable="true" spellcheck="false">Senior Software Engineer</p>
+          <p class="role" contenteditable="true" spellcheck="false">Senior .NET Engineer</p>
 
           <button class="photo" id="photoBtn" type="button" aria-label="Chọn ảnh chân dung">
             <img id="photoImg" alt="Ảnh chân dung" />
@@ -412,12 +428,12 @@
           <h2 class="bar" contenteditable="true" spellcheck="false">Objective</h2>
           <ul class="objective">
             <li contenteditable="true" spellcheck="false">Senior .NET engineer with 10 years of experience in C#, ASP.NET Core, SQL Server and Azure, including 7 years at NashTech</li>
-            <li contenteditable="true" spellcheck="false">In the gap year, I have focused on AI. I am building the next stage of my career around mindset and AI</li>
+            <li contenteditable="true" spellcheck="false">In the gap year, I have focused on building the next stage of my career around mindset and AI</li>
             <li contenteditable="true" spellcheck="false">I believe a good mindset helps me use AI more effectively and deliver faster while keeping decisions and quality under control</li>
             <li contenteditable="true" spellcheck="false">My goal is to grow as an AI-first Senior .NET engineer</li>
           </ul>
 
-          <h2 class="bar" contenteditable="true" spellcheck="false">Skill</h2>
+          <h2 class="bar" contenteditable="true" spellcheck="false">Skills</h2>
           <div class="skills">
             
             <div class="skill">
@@ -453,7 +469,7 @@
             <div class="skill">
               <h4 contenteditable="true" spellcheck="false">Cloud &amp; DevOps</h4>
               <ul>
-                <li contenteditable="true" spellcheck="false">CI/CD, OIDC & Managed Identity, Azure Container Registry, Azure Container App, Docker, GitHub Actions</li>
+                <li contenteditable="true" spellcheck="false">CI/CD, OIDC & Managed Identity, Azure Container Registry, Azure Container App, Virtual Machine, Blob Storage, Durable Function, Docker, GitHub Actions</li>
               </ul>
             </div>
             <div class="skill">
@@ -480,7 +496,7 @@
                 <li contenteditable="true" spellcheck="false">Compare technical options by trade-offs and project fit before deciding</li>
                 <li contenteditable="true" spellcheck="false">Investigate root causes before fixing to avoid solution bias and quick workarounds</li>
                 <li contenteditable="true" spellcheck="false">AI-first mindset. AI suggests options and directions. I own the technical decisions</li>
-                <li contenteditable="true" spellcheck="false">Open to team feedback, actively listen and apply it to improve</li>
+                <li contenteditable="true" spellcheck="false">Open to team feedback, I listen actively and apply it to improve</li>
               </ul>
             </div>
             <div class="skill">
@@ -506,12 +522,19 @@
                 <div class="t-projects">
                   <div class="t-project">
                     <p class="t-sub" contenteditable="true" spellcheck="false">TourAgent: AI travel-consultant agent for travel agencies</p>
+                    <p class="t-links">
+                      <a href="https://github.com/taitrandev/Tour-Agent" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+                      <span aria-hidden="true">·</span>
+                      <a href="https://touragent-frontend.gentlecliff-410d3b6b.southeastasia.azurecontainerapps.io/" target="_blank" rel="noopener noreferrer">Chat Demo</a>
+                      <span aria-hidden="true">·</span>
+                      <a href="https://touragent-frontend.gentlecliff-410d3b6b.southeastasia.azurecontainerapps.io/admin" target="_blank" rel="noopener noreferrer">Admin Demo</a>
+                    </p>
                     <ul class="bullets">
                       <li contenteditable="true" spellcheck="false">.NET 10, ASP.NET Core, EF Core, PostgreSQL, React, Docker, GitHub Actions, Azure Container Apps</li>
-                      <li contenteditable="true" spellcheck="false">Built a web/Telegram AI agent retrieving tour prices and policies from DB via tool calling, with human handover</li>
+                      <li contenteditable="true" spellcheck="false">Built a travel assistant for web/Telegram retrieving tour prices and policies from DB via tool calls</li>
                       <li contenteditable="true" spellcheck="false">Designed the backend with Clean Architecture and CQRS-style command/query handlers without MediatR</li>
-                      <li contenteditable="true" spellcheck="false">Built evaluation suite to benchmark accuracy across LLM</li>
-                      <li contenteditable="true" spellcheck="false">Automated CI/CD to Azure Container Apps via GitHub Actions, multi-stage Docker, ACR, and OIDC Managed Identity (no stored secrets)</li>
+                      <li contenteditable="true" spellcheck="false">Built an evaluation suite with 36 scenarios to benchmark accuracy on price lookup, security</li>
+                      <li contenteditable="true" spellcheck="false">Automated CI/CD to Azure Container Apps via GitHub Actions, multi-stage Docker, ACR, OIDC and Managed Identity (no stored secrets)</li>
                     </ul>
                   </div>
                 </div>
@@ -528,10 +551,10 @@
 
 
                   <div class="t-project">
-                    <p class="t-sub" contenteditable="true" spellcheck="false">Web platform for advertising data analysis</p>
+                    <p class="t-sub" contenteditable="true" spellcheck="false">Data fusion web platform for a media research company</p>
                     <ul class="bullets">
                       <li contenteditable="true" spellcheck="false">.NET 8, ASP.NET Core, EF Core, PostgreSQL, React, Azure Virtual Machines, Blob Storage, Durable Functions</li>
-                      <li contenteditable="true" spellcheck="false">Turned the client's console-based analysis tool into a web platform</li>
+                      <li contenteditable="true" spellcheck="false">Turned the client's console-based data fusion tool into a web platform</li>
                       <li contenteditable="true" spellcheck="false">Built ASP.NET Core APIs to upload CSV input files, run the console engine on the Azure VM, and return output files via Blob Storage</li>
                       <li contenteditable="true" spellcheck="false">Worked closely with the tech lead, supporting the investigation of difficult issues</li>
                     </ul>
@@ -540,7 +563,7 @@
                   <div class="t-project">
                     <p class="t-sub" contenteditable="true" spellcheck="false">Information website for the advertising industry</p>
                     <ul class="bullets">
-                      <li contenteditable="true" spellcheck="false">Umbraco 8, ASP.NET MVC/Web API, SQL Server, React.</li>
+                      <li contenteditable="true" spellcheck="false">Umbraco 8, ASP.NET MVC/Web API, SQL Server, React</li>
                       <li contenteditable="true" spellcheck="false">Built Umbraco components and APIs, customized Umbraco to embed Power BI reports</li>
                       <li contenteditable="true" spellcheck="false">Planned sprints with the tech lead, proposed technical solutions, reviewed code, and supported teammates</li>
                       <li contenteditable="true" spellcheck="false">Deployed the website to testing, staging and production, and wrote user guides for the client</li>
@@ -551,8 +574,8 @@
                     <p class="t-sub" contenteditable="true" spellcheck="false">Umbraco projects for a global consumer brand</p>
                     <ul class="bullets">
                       <li contenteditable="true" spellcheck="false">Umbraco 8, ASP.NET Web API, SQL Server, React</li>
-                      <li contenteditable="true" spellcheck="false">Migrated sites from Adobe Experience Manager to Umbraco 8, eliminating AEM license costs, and built new marketing features</li>
-                      <li contenteditable="true" spellcheck="false">Led a 4–6 week fixed-price project (1 developer, 1 QC) to rework a component on a legacy Umbraco site, delivered on schedule with no issues raised by the client</li>
+                      <li contenteditable="true" spellcheck="false">Migrated sites from Adobe Experience Manager to Umbraco 8, eliminating AEM license costs, and built new features</li>
+                      <li contenteditable="true" spellcheck="false">Led a 4–6 week fixed-price project (1 developer, 1 QC) to rework a component on a legacy Umbraco site, delivered on schedule</li>
                     </ul>
                   </div>
                 </div>
@@ -586,7 +609,7 @@
                   <li contenteditable="true" spellcheck="false">Tracks jobs, submissions, placements and KPIs</li>
                   <li contenteditable="true" spellcheck="false">Worked directly with the HR Director to gather and analyze requirements as the only developer on the project</li>
                   <li contenteditable="true" spellcheck="false">Maintained the system, fixed bugs and delivered new report features</li>
-                  <li contenteditable="true" spellcheck="false">Found and used the data sync feature in the SOAP API to copy report data into a local SQL Server database, making reports run 2–3 times faster</li>
+                  <li contenteditable="true" spellcheck="false">Reduced report runtimes by syncing reporting data from a SOAP API to a local SQL Server database</li>
                 </ul>
               </div>
 
@@ -613,7 +636,7 @@
                     <p class="t-sub" contenteditable="true" spellcheck="false">Site-builder e-commerce platform</p>
                     <ul class="bullets">
                       <li contenteditable="true" spellcheck="false">ASP.NET Web API/MVC, AngularJS, PostgreSQL</li>
-                      <li contenteditable="true" spellcheck="false">Built full-stack features for a platform letting clients compose sites and pages from modules, within a large Scrum team.</li>
+                      <li contenteditable="true" spellcheck="false">Built full-stack features for a platform letting clients compose sites and pages from modules</li>
                     </ul>
                   </div>
                 </div>
