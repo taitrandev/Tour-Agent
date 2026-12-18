@@ -7,28 +7,56 @@
 
 ## 1. Em hãy mô tả về chức năng chat với Agent
 
-hệ thống giống như là 1 nhân viên ảo tư vấn tour, sẽ trả lời câu hỏi về tour, và chuyển cho nhân viên thật khi cần. Mỗi tin nhắn sẽ đi qua 4 giai đoạn sau
+| Keyword                     | Câu VI                                                                                                                                                  | Câu EN                                                                                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| virtual consultant          | Hệ thống giống như là 1 nhân viên ảo tư vấn tour.                                                                                              | The system works like a virtual tour consultant.                                                                                       |
+| answer questions            | Hệ thống sẽ trả lời câu hỏi về tour.                                                                                                             | It answers questions about tours.                                                                                                      |
+| hand over → real staff     | Hệ thống sẽ chuyển cho nhân viên thật khi cần.                                                                                                   | It hands over to a real staff member when needed.                                                                                      |
+| 4 stages                    | Mỗi tin nhắn sẽ đi qua 4 giai đoạn sau:                                                                                                            | Each message goes through the following 4 stages:                                                                                      |
+| Stage 1: prep               | Giai đoạn 1 là chuẩn bị.                                                                                                                            | Stage 1 is preparation.                                                                                                                |
+| record details → notebook  | Hệ thống sẽ ghi lại thông tin khách như là SĐT, số người vào 1 quyển sổ ghi chú.                                                         | The system records customer details, such as phone number and number of people, into a notebook.                                       |
+| latest 12 + rules           | Hệ thống đưa cho AI 12 tin nhắn gần nhất cùng những bộ quy tắc làm việc.                                                                    | The system gives the AI the latest 12 messages and the working rules.                                                                  |
+| Stage 2: loop               | Giai đoạn 2 là vòng lặp suy luận và gọi công cụ.                                                                                               | Stage 2 is the reasoning and tool-calling loop.                                                                                        |
+| sticky note → memory       | AI sẽ có 1 tờ giấy note dán trước mặt để AI không bị mất trí nhớ.                                                                         | The AI has a sticky note in front of it so it does not lose memory.                                                                    |
+| note = customer details     | Trong tờ giấy sẽ có thông tin khách.                                                                                                               | The note contains the customer details.                                                                                                |
+| no memory → use tools      | AI không tự nhớ thông tin tour mà phải dùng công cụ để lấy thông tin thật.                                                                 | The AI does not remember tour details by itself; it must use tools to get real data.                                                   |
+| request tool → check safe  | Mỗi lần AI yêu cầu dùng công cụ gì thì hệ thống sẽ kiểm tra xem có an toàn không.                                                        | Each time the AI requests a tool, the system checks if it is safe.                                                                     |
+| limit 5 → avoid infinite   | Hệ thống giới hạn vòng lặp 5 lần để tránh trường hợp AI lặp vô tận và tốn token.                                                       | The system limits the loop to 5 iterations to avoid infinite loops and wasted tokens.                                                  |
+| Stage 3: anti-hallucination | Giai đoạn 3 là kiểm tra chống ảo giác.                                                                                                            | Stage 3 is the anti-hallucination check.                                                                                               |
+| check promised → not done  | Trước khi gửi câu trả lời cho khách, hệ thống sẽ kiểm tra xem AI có hứa đưa yêu cầu cho nhân viên mà thực ra chưa làm hay không. | Before sending the reply to the customer, the system checks if the AI promised to pass the request to staff without actually doing it. |
+| not done → system does     | Nếu AI chưa làm thì hệ thống sẽ tự làm thay.                                                                                                    | If the AI did not do it, the system does it instead.                                                                                   |
+| Stage 4: save + reply       | Giai đoạn 4 là lưu lại tin nhắn, thông tin khách và trả lời.                                                                                  | Stage 4 is saving the messages, customer details, and replying.                                                                        |
+| AI talks, system controls   | AI sẽ lo phần nói chuyện, còn những việc quan trọng thì hệ thống kiểm soát bằng code.                                                      | The AI handles the conversation, while the system controls the important tasks in code.                                                |
 
-- giai đoạn 1 là chuẩn bị
-  hệ thống sẽ ghi lại thông tin khách như là sdt, số người vào 1 quyển sổ ghi chú. đưa cho AI 12 tin nhắn gần nhất cùng những bộ quy tắc làm việc
-- giai đoạn 2 là vòng lặp suy luận và gọi công cụ
-  AI sẽ có 1 tờ giấy note dán trước mặt để AI ko bị mất trí nhớ, trong tờ giấy sẽ có thông tin khách. AI ko tự nhớ thông tin tour mà phải dùng công cụ để lấy thông tin thật. Mỗi lần AI yêu cầu dùng công cụ gì thì hệ thống sẽ kiểm tra xem có an toàn không. vòng lặp sẽ bị giới hạn 5 lần để để tránh trường hợp AI lặp vô tận và tốn token
-- giai đoạn 3 là kiểm tra chống ảo giác
-  trước khi gửi câu trả lời cho khách, hệ thống sẽ kiểm tra AI hứa đưa yêu cầu cho nhân viên mà thực ra chưa làm hay ko? nếu chưa làm thì hệ thống sẽ tự làm thay
-- giai đoạn 4 là lưu lại tin nhắn, thông tin khách và trả lời
-  AI sẽ lo phần nói chuyện, còn những việc quan trọng thì code sẽ kiểm soát
+### 1.1 làm cách nào để hệ thống lấy và ghi thông tin khách hàng? (How does the system extract and save customer information?)
 
-### 1.1 làm cách nào để hệ thống lấy và ghi thông tin khách hàng?
+| Keyword                      | Câu VI                                                                                                        | Câu EN                                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `regex → scan → extract` | Hệ thống dùng regex để quét tin nhắn và lấy thông tin như là SĐT, số người, ngày khởi hành. | The system uses regex to scan messages and extract information such as phone number, number of people, and departure date. |
 
-- dùng regex expression để quét tin nhắn và lấy thông tin như là sdt, số người, ngày khởi hành
+### 1.2 quyển sổ ghi chú là gì? (What is the notebook?)
 
-### 1.2 quyển sổ ghi chú là gì?
+| Keyword                             | Câu VI                                                                                     | Câu EN                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `Agent State Store ∈ harness`    | Đây gọi là Agent State Store, là 1 phần của harness.                                 | This is called the Agent State Store, which is part of the harness.                   |
+| `harness = code layer`            | Harness được xem là lớp code bao quanh AI.                                             | The harness is the code layer that wraps around the AI.                               |
+| `stores phone, people, decisions` | Trong đây sẽ lưu các thông tin của khách như là SĐT, số người, quyết định. | It stores customer information such as phone number, number of people, and decisions. |
+| `extract ← chat history`         | Hệ thống tách những thông tin này ra từ lịch sử chat.                              | The system extracts this information from the chat history.                           |
+| `trim → no data loss`            | Vì vậy, việc cắt bớt tin nhắn cũng không làm mất thông tin quan trọng.          | Therefore, trimming messages does not lose important information.                     |
+| `saved in DB`                     | Các thông tin này được lưu trong database.                                           | This information is saved in the database.                                            |
 
-* đây gọi là Agent State Store, là 1 phần của harness, được xem là lớp code bao quanh AI. trong đây sẽ lưu các thông tin của khách như là sdt, số người, quyết định. những thông tin này được tách ra từ lịch sử chat, vì vậy cắt bớt tin nhắn cũng không làm mất thông tin quan trọng. các thông tin này được lưu trong database
-
-### 1.3 tại sao là 12 tin nhắn?
+### 1.3 tại sao là 12 tin nhắn? (why 12 messages)
 
 * 12 tin là khoảng 6 lượt hỏi đáp giữa khách và AI. những thông tin quan trọng không được mất thì đã lưu trong sổ ghi chú rồi, nên cắt bớt lịch sử cũng không ảnh hưởng. con số này ko cố định, nhưng cần phải có 1 con số giới hạn để tránh việc context phình to dẫn đến tốn token, AI cũng đỡ bị nhiễu
+
+| Keyword                            | Câu VI                                                                                   | Câu EN                                                                       |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `12 msgs ≈ 6 turns`             | 12 tin là khoảng 6 lượt hỏi đáp giữa khách và AI.                               | 12 messages are about 6 Q&A turns between the customer and the AI.            |
+| `saved in notebook`              | Những thông tin quan trọng không được mất thì đã lưu trong sổ ghi chú rồi. | Important information that must not be lost is already saved in the notebook. |
+| `trim → no impact`              | Nên việc cắt bớt lịch sử cũng không ảnh hưởng.                                 | So trimming the chat history has no impact.                                   |
+| `not fixed, need limit`          | Con số này không cố định, nhưng chúng ta cần có 1 con số giới hạn.           | This number is not fixed, but we need a limit.                                |
+| `prevent large context + tokens` | Giới hạn này giúp tránh việc context phình to dẫn đến tốn token.               | This limit prevents the context from growing too large and wasting tokens.    |
+| `reduce noise`                   | Nó cũng giúp AI đỡ bị nhiễu.                                                       | It also reduces noise for the AI.                                             |
 
 ### 1.4 quy tắc làm việc gồm có gì?
 
@@ -57,33 +85,47 @@ hệ thống giống như là 1 nhân viên ảo tư vấn tour, sẽ trả lờ
 - đây là lớp phòng thủ cuối mà e đã gặp, AI nói đã đưa yêu cầu cho nhân viên nhưng thật sự là chưa. Hiện tại e đang dùng regex expression để quét câu trả lời, nếu phát hiện có escalation id nhưng chưa gọi công cụ tạo escaltion ticket thì hệ thống sẽ chủ động kích hoạt công cụ để tạo ticket
 - để hiểu được vấn đề thì có thể tưởng tượng như sau: đây là hiện tượng "role hallucination". vì trong prompt hướng dẫn là "nếu khách muốn gặp nhân viên thì hãy tạo ticket có dạng ESC-...". thay vì trả về tool call để backend tạo ticket thì AI nhập luôn vai và tự sinh ra Id giống mẫu trong prompt
 
-## 2. AI rất hay bị ảo giác dẫn đến bịa giá, thông tin. làm sao để bảo đảm AI đưa đúng thông tin thật từ trong db?
+## 2. AI rất hay bị ảo giác dẫn đến bịa giá, thông tin. làm sao để bảo đảm AI đưa đúng thông tin thật từ trong db? (AI often hallucinates and makes up prices or details. How do you make sure it returns real data from the DB)
 
-Nguyên tắc cốt lõi là: AI chỉ làm việc liên quan ngôn ngữ, mọi dữ liệu tour đều phải được lấy từ tool call
 
-Để giảm vấn đề ảo giác của AI thấp nhất có thể thì e dùng những tầng sau:
+| Keyword                                     | Câu VI                                                                                                                                                    | Câu EN                                                                                                                                                                                     |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| core principle → AI language / DB via tool | Nguyên tắc cốt lõi là: AI chỉ làm việc liên quan ngôn ngữ, mọi dữ liệu tour đều phải lấy từ tool call.                                  | The core principle is: the AI only handles language, and the system gets all tour data from tool calls.                                                                                     |
+| reduce hallucination → layers              | Để giảm vấn đề ảo giác của AI thấp nhất có thể, em dùng những tầng sau:                                                                    | To reduce AI hallucination as much as possible, I use these layers:                                                                                                                         |
+| Layer 1 →`temperature` `0.2`           | Tầng 1, thiết kế prompt: em hạ`temperature`xuống`0.2`để giảm tính ngẫu nhiên và sáng tạo.                                                | Layer 1, prompt design: I lower`temperature`to`0.2`to reduce randomness and creativity.                                                                                                 |
+| system prompt → only tool data             | Em kết hợp system prompt ràng buộc chỉ lấy dữ liệu từ tool, không có dữ liệu thì trả lời là không có.                                   | I combine this with a system prompt rule: only use data from tools. If there is no data, reply that the data is not available.                                                              |
+| book / advice → escalation tool            | Khi khách muốn đặt tour hoặc cần tư vấn sâu hơn, AI gọi escalation tool.                                                                        | When a customer wants to book a tour or needs more detailed advice, call the escalation tool.                                                                                               |
+| Layer 2 → single source of truth           | Tầng 2, nguồn dữ liệu thật duy nhất là tool call.                                                                                                   | Layer 2, tool calls as the single source of truth.                                                                                                                                          |
+| AI no guess → extract params → tool call  | AI không tự nhớ hay đoán thông tin từ dữ liệu huấn luyện. Nó chỉ trích xuất tham số từ message và tạo tool call.                        | The AI does not remember or guess data from its training data. It only extracts parameters from the message and creates a tool call.                                                        |
+| backend → query DB                         | Backend mới là nơi query database để lấy dữ liệu thật.                                                                                            | The backend queries the database to get the real data.                                                                                                                                      |
+| Layer 3 → Dynamic Context Injection        | Tầng 3, chống trôi context bằng Dynamic Context Injection.                                                                                             | Layer 3, prevent context drift with Dynamic Context Injection.                                                                                                                              |
+| save phone / guests → State Store          | Hệ thống lưu các thông tin quan trọng như SĐT hay số lượng khách vào`Agent State Store`.                                                    | Key details like phone number or number of guests are saved in the`Agent State Store`.                                                                                                    |
+| every turn → pack Status Bar → append     | Mỗi lượt chat, backend đóng gói thành`Agent Status Bar`và nhúng vào cuối message để hạn chế Lost in the Middle khi hội thoại kéo dài. | On every chat turn, the backend packs this data into an`Agent Status Bar`and appends it to the end of the message. This helps limit the "Lost in the Middle" issue in long conversations. |
+| Layer 4 → output guardrail                 | Tầng 4, hàng rào kiểm soát đầu ra (Output guardrail).                                                                                               | Layer 4, output guardrail.                                                                                                                                                                  |
+| last check in code → role hallucination    | Đây là chốt chặn cuối bằng code trước khi trả message về cho khách để xử lý role hallucination.                                            | This is the last check in code before sending the message back to the customer. It handles role hallucination.                                                                              |
+| regex → find ID → check tool call         | Backend dùng regex tìm ID trong nội dung. Nếu có ID, backend kiểm tra xem có tool call không.                                                      | The backend uses a regex to find an ID in the response. If it finds an ID, it checks whether a tool call happened.                                                                          |
+| no tool call → trigger → overwrite ID     | Nếu không có tool call, code tự kích hoạt lại tool tạo ticket thật rồi ghi đè ID thật vào câu trả lời.                                    | If there was no tool call, the code automatically triggers the tool to create a real ticket and overwrites the ID in the response with the real ID.                                         |
 
-* Tầng 1 là hạ temperature và thiết kế system prompt
+### Follow up: tầng 3 (chống trôi context bằng Dynamic Context Injection)
 
-  * hạ temperature xuống 0.2 để giảm tính ngẫu nhiên và sáng tạo của AI
-  * thêm các quy tắc trong system prompt như là chỉ lấy dữ liệu từ tool call, nếu tool không trả dữ liệu thì phải thông báo với khách là không có dữ liệu. khi có yêu cầu đặt tour hoặc tư vấn kỹ thì dùng escalation tool
-* Tầng 2, nguồn dữ liệu thật duy nhất là tool call
+| Keyword                                 | Câu VI                                                                                                                                            | Câu EN                                                                                                                                                               |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| msg 1: 3 people → msg 20: forgets      | Ví dụ, ở tin nhắn đầu khách báo đi 3 người, nhưng đến tin nhắn thứ 20 khi chốt book tour thì AI quên và hỏi lại số lượng. | For example, in the first message, the customer says there are 3 people. By message 20, when they confirm the booking, the AI forgets and asks how many people again. |
+| inject Status Bar → sees current state | Nhờ inject`Agent Status Bar`ở cuối mỗi turn nên AI luôn nhìn thấy state hiện tại.                                                      | Because we inject the`Agent Status Bar`at the end of every turn, the AI always sees the current state.                                                              |
 
-  * AI không trực tiếp ghi nhớ hay đoán tour trong dữ liệu huấn luyện. AI chỉ đóng vai trò trích xuất tham số từ message và tạo tool call. Backend sẽ thực thi tool call để lấy dữ liệu từ database
-* Tầng 3 là chống trôi context bằng Dynamic Context Injection
+### Follow up: tầng 4 (hàng rào kiểm soát đầu ra)
 
-  * khi chat lâu dẫn đến hiện tượng trôi context hoặc lost in the middle. ví dụ ở tin nhắn 1, khách nói đi 3 người, nhưng đến tin nhắn 20 khách yêu cầu book tour thì AI quên và hỏi lại bao nhiêu người
-  * cách giải quyết là lưu những thông tin quan trọng như là sdt, số người vào Agent State Store. Mỗi lượt chat thì backend sẽ lấy những thông tin này build thành thanh trạng thái tên là Agent Status Bar và nhúng vào cuối message, giúp AI luôn nắm chắc những thông tin quan trọng
-* Tầng 4 là hàng rào kiểm soát đầu ra (output guardrail)
+| Keyword                            | Câu VI                                                                                                            | Câu EN                                                                                                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| prompt →`ESC-...`               | Ví dụ, trong prompt em hướng dẫn khi khách muốn gặp nhân viên thì tạo ticket dạng`ESC-...`.         | For example, the prompt instructs the AI to create a ticket in the format`ESC-...`when a customer wants to talk to a staff member.              |
+| LLM stays in character → fake ID  | Thay vì trả tool call để backend tạo, AI có lúc nhập vai và tự sinh ra ID giả theo đúng mẫu.         | Instead of returning a tool call for the backend to create it, the AI sometimes stays in character and generates a fake ID matching that pattern. |
+| regex catches → force real ticket | Chốt chặn regex expression giúp bắt trường hợp này và ép hệ thống tạo ticket thật trước khi gửi. | The regex expression check catches this case and forces the system to create a real ticket before sending the reply.                             |
 
-  * đây là chốt chặn cuối bằng code backend trước khi gửi tin nhắn cho khách. Để xử lý vấn đề role hallucination. vì trong prompt hướng dẫn là "nếu khách muốn gặp nhân viên thì hãy tạo ticket có dạng ESC-...". thay vì trả về tool call để backend tạo ticket thì AI nhập luôn vai và tự sinh ra Id giống mẫu trong prompt
-  * Cách giải quyết là backend sẽ dùng regex expression quét nội dung tin nhắn trước khi trả về cho khách, nếu phát hiện Id mà ko thấy AI yêu cầu tool call escalate to human thì backend sẽ chặn lại, kích hoạt tool và tạo ticket thật, lấy id thật đè vào câu trả lời trước khi trả về cho khách
-* Ngoài ra e còn được AI gợi ý thêm về 2 cách, nhưng e chưa apply
+* `instead of letting the AI write...`: sau `instead of` động từ luôn thêm `-ing`, và cấu trúc chuẩn là `let + O + V (nguyên mẫu)` (không có `to`).
 
-  * thứ nhất là kiểm tra message so với tool call
-    * Sau khi AI sinh ra câu trả lời, trước khi trả về cho khách thì backend nên đối chiếu các con số trong tin nhắn với tool result. với giá thì nên render bằng template thay vì để AI tự viết số
-  * thứ 2 là đo lường
-    * cần có cách để đo lường xem độ hallucination và độ chính xác của tool đang cao hay thấp. từ đó điều chỉnh để tốt hơn
+## Tạo thêm harness eval để test LLM thật
+
+* kể về những điều kiện đã chạy. price lookup, policy, hallucination, out of scope, lead capture, security, admin write. mỗi loại cần nói đc 1 ví dụ
 
 ## Em định nghĩa harness engineering như thế nào?
 

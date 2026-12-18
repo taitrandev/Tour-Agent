@@ -1,75 +1,91 @@
 # 📐 NHÓM 1: Clean Architecture & Design Principles
 
-> **Source of Truth — Cập nhật liên tục khi có câu hỏi/kiến thức mới**
-> Dự án tham chiếu: `dotnet-backend-core-main` (TourAgent — .NET 10)
+* khó nhớ keyword vì có thể từ khóa hiện tại ko có context gì dẫn đến từ khóa tiếp theo, mà kiểu rời rạc
+  * ví dụ khi nói 4 layer thì có thể nhớ từ khóa tiếp theo thì dẫn đến 4 tầng của clean architecture
 
 ---
 
-# Kịch Bản Trình Bày 3 Phút (Pitching Dự Án & Clean Architecture) - update 5/11
+# Em hãy nói về dự án đang làm
 
-E đang xây dự án Agent tư vấn tour du lịch trên nền **.NET 10, Clean Architecture và CQRS**
-Tiêu chí của dự án là tinh gọn, tường minh và dễ bảo trì. Mục tiêu lớn nhất là bảo vệ business ổn định ra khỏi phần biến động của công nghệ, nhất là với sự thay đổi nhanh chóng của AI thì việc bảo vệ này thật sự quan trọng
-Hệ thống được chia làm 4 projects tương ứng với 4 layers theo đúng nguyên tắc Dependency Inversion:
+| Keyword                 | Câu VI (Rút gọn)                                                                                                                                                                                               | Câu EN (Rút gọn)                                                                                                                                                       |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|                         | Em đang làm dự án AI Agent tư vấn tour trên nền .NET 10, Clean Architecture và CQRS                                                                                                                     | I am building an AI Agent for tour consulting on .NET 10, Clean Architecture and CQRS                                                                                    |
+| Goal                    | Mục tiêu lớn nhất là bảo vệ core business khỏi sự thay đổi nhanh của công nghệ, đặc biệt là AI.                                                                                              | The main goal is to protect the core business logic from fast-changing technology, especially AI                                                                        |
+| 4 Layers                | Hệ thống chia thành 4 tầng theo nguyên lý Dependency Inversion,                                                                                                                                            | I split the system into 4 layers using Dependency Inversion,                                                                                                              |
+| infrastructure          | cô lập hoàn toàn các thành phần kỹ thuật như EF Core, Telegram và AI ở tầng Infrastructure.                                                                                                          | completely isolating technical details like EF Core, Telegram, and AI in the Infrastructure.                                                                              |
+| Domain                  | Tầng Domain chỉ là C# thuần không có third party. e dùng Rich Domain Model để bảo vệ dữ liệu khi tạo và cập nhật entity                                                                      | The Domain layer is pure C# with no third-party libraries. I use a Rich Domain Model to protect data when creating or updating entity                                   |
+| Application             | Tầng Application định nghĩa business logic và interface.                                                                                                                                                    | the Application layer defines the business logic and interfaces                                                                                                           |
+| api                     | Tầng Api nhận request, kiểm tra dữ liệu và gọi handler, không chứa business logic.                                                                                                                       | The Api layer receives requests, validates, and calls handlers, with no business logic inside.                                                                            |
+| 2 popular libraries     | trong dự án này, e không dùng 2 thư viện phổ biến                                                                                                                                                       | In this project, I don't use 2 popular libraries                                                                                                                          |
+| No MediatR              | Thứ nhất là MediatR, e dùng CQRS với custom handler. cách này giữ cho code minh bạch, dễ trace và tránh rủi ro bản quyền.                                                                        | First is MediatR, I implemented CQRS with custom handlers. This keeps the code transparent, easy to trace, and avoid licence issue.                                      |
+| No AutoMapper           | Thứ hai là Automapper, em dùng Extension Methods để map dto và entity. cách này sẽ giúp compile time an toàn, performance tốt hơn vì không dùng reflection và cũng tránh rủi ro bản quyền. | Second is Automapper, I used Extension Methods to map dto and entity. this helps compile-time safety, better performance without reflection, and avoid licence issues. |
+| Architecture Erosion    | AI cũng cho e biết về vấn đề xói mòn kiến trúc                                                                                                                                                          | AI also let me know about architecture erosion                                                                                                                            |
+| Shortcuts / Wrong layer | Đôi khi dev đi đường tắt và import class từ tầng khác                                                                                                                                                  | Sometimes developers take shortcuts and import classes from the wrong layer                                                                                               |
+| Manual review misses    | Việc review bằng mắt rất dễ bỏ sót các lỗi này.                                                                                                                                                         | Manual code reviews easily miss these issues.                                                                                                                             |
+| unit test - NetArchTest | Vì vậy e tạo unit test bằng thư viện NetArchTest như 1 hàng rào tự động để bảo vệ kiến trúc thay vì dựa vào sự kỷ luật                                                               | So I create a unit test using NetArchTest library as an automated guard to protect the architecture instead of relying on discipline                                    |
 
-1. **Domain**: chỉ chứa Entities, Domain Rules. là file c# thuần, ko có third party. Trong entity e có dùng Rich Domain Model để tự bảo vệ tính đúng đắn khi tạo và cập nhật dữ liệu
-2. **Application:** là nơi định nghĩa các business logic và interface. trong đây e tổ chức theo vertical feature folder, tức là e sẽ gom command, query, handler, validator của 1 chức năng vào 1 folder để tránh bị context switching
-3. **Infrastructure**: là nơi thiết lập kỹ thuật cho dự án như là EF Core, database, setup telegram, và AI
-4. **Api**: sẽ tiếp nhận request, validate, gọi handler, trong đây hoàn toàn ko chứa business logic
+## 1.1 Tại sao em chọn Clean Architecture cho dự án này? (Why did I choose Clean Architecture for this project?)
 
-Trong lần này, có 2 lựa chọn khác với những lần trước e build dự án là:
+| Keyword                               | Câu VI                                                                                                                   | Câu EN                                                                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **[1] Core:**not just 4 layers        | E thấy rằng Clean Architecture không đơn thuần là việc chia project ra 4 layers.                                 | I found that Clean Architecture is not just splitting a project into 4 layers.                                          |
+| ↳ protect business                   | Nó là cơ chế bảo vệ business ổn định khỏi phần công nghệ biến động qua nguyên tắc dependency inversion. | It is a way to protect the stable business logic from changing technology by using the dependency inversion principle. |
+| ↳ one-way dependency                 | Mũi tên phụ thuộc chỉ được phép đi 1 chiều từ ngoài vào trong.                                              | Dependency arrows can only point one way, from ouside to inside.                                                        |
+| ↳ inner doesn't know outer           | Lớp trong không được biết lớp ngoài.                                                                              | Inside layers must not know about outside layers.                                                                       |
+| **[2] Reasons**                 | Những lý do áp dụng là:                                                                                              | Here are the reasons for using it:                                                                                      |
+| **[2.1] Separate:**stable vs changing | thứ nhất: Tách phần ổn định ra khỏi phần biến động:                                                           | first: Separate the stable part from the changing part:                                                                 |
+| ↳ Domain + App = core, stable        | Domain, Application là phần cốt lõi tạo nên giá trị doanh nghiệp nên cần phải ổn định.                     | Domain and Application are the core layers that create business value, so they need to be stable.                       |
+| ↳ AI, DB, EF Core = changing         | Còn phần kỹ thuật như AI, DB, EF Core là phần biến động liên tục.                                             | On the other hand, technical detail like AI, DB, and EF Core change constantly.                                         |
+| ↳ isolate in Infra                   | Mình cần cô lập kỹ thuật ở tầng Infra.                                                                            | We need to isolate them in the Infra layer.                                                                             |
+| ↳ change tech safely                 | Điều này giúp mình đổi công nghệ mà không làm vỡ business.                                                   | This lets us change technology without breaking the business logic.                                                     |
+| **[2.2] Delay tech decisions**  | thứ 2 là:  Cho phép trì hoãn quyết định kỹ thuật:                                                             | second: Allow us to delay technical decisions:                                                                          |
+| ↳ business first                     | Mình tập trung hoàn thiện nghiệp vụ trước.                                                                        | We focus on finishing the business logic first.                                                                         |
+| ↳ connect in DB/AI later             | Còn DB hay AI cụ thể, mình sẽ quyết định và kết nối vào sau.                                                  | For the specific DB or AI, we decide and connect them in later.                                                         |
+| **[2.3] Easy unit test**        | cuối cùng là: Dễ dàng unit test:                                                                                    | the last: Easy to unit test:                                                                                            |
+| ↳ mock interface, very fast          | Vì mình chỉ cần mock interface là test được logic, chạy cực nhanh.                                              | We only need to mock the interface to test the logic, so it runs fast                                                   |
+| **[3] Trade-off**               | Còn trade-off cần nhận thức là:                                                                                      | The trade-off we need to be aware of is:                                                                                |
+| ↳ more setup + projects              | Chi phí setup ban đầu sẽ tốn công hơn, nhiều project hơn.                                                        | The initial setup takes more effort, and we have more projects.                                                         |
+| ↳ simple feature -> 4 layers         | Tính năng đơn giản cũng phải đi qua 4 layers.                                                                     | Even a simple feature has to touch 4 layers.                                                                           |
+| ↳ over-engineering                   | Điều này dễ dẫn đến over-engineering.                                                                              | This can easily lead to over-engineering.                                                                               |
 
-1. **Không dùng MediatR**:
+## Follow up: nguyên chính ban đầu lúc plan
 
-   - Thay vì dùng MediatR theo các tutorial thì e áp dụng CQRS kết hợp tự viết handler. điều này giúp code minh bạch, dễ trace code, và tránh rủi ro về license
-2. **Không dùng AutoMapper**:
+| Keyword                    | Câu VI                                                                                                                         | Câu EN                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| old project → Clean Arch  | Trước khi nghỉ, dự án cũ của em dùng mô hình này.                                                                    | Before I left my previous job, my old project used Clean Architecture.                                 |
+| company cared              | Em thấy công ty cũng quan tâm về mô hình này.                                                                           | I saw that the company also cared about this pattern.                                                  |
+| set up, not understand     | Em cũng từng tự setup vài lần rồi nhưng thật sự chưa hiểu bản chất của nó.                                       | I had also set it up a few times myself, but I did not really understand its core idea.                |
+| technical angle, tutorials | Lúc đó em chỉ suy nghĩ hướng kỹ thuật và bắt chước tutorial có sẵn.                                              | At that time, I only thought from a technical angle and copied existing tutorials.                     |
+| + business perspective     | Đợt này khi em đưa thêm góc nhìn business vào, em mở được thêm một góc nhìn mới và thấy mô hình hay hơn. | This time, when I added a business perspective, I gained a new view and found the pattern much better. |
 
-   - Toàn bộ mapping giữa Entity và DTO dùng **Extension Methods**. Dễ đọc code trong phần business, ko cần phải qua chỗ khác đọc. Lỗi compile time rõ ràng. không có reflection nên sẽ có performance cao nhất. Tránh rủi ro về license
+## 1.2  Tại sao Clean Architecture có giá trị sau vài năm? (Why does Clean Architecture has value after a few year?)
 
-**E cũng được AI cho biết về việc xói mòn kiến trúc:** Vấn đề gặp phải là đôi khi dev sẽ đi đường tắt, tiện tay using class của tầng khác cho nhanh, ví dụ Controller using code của Infra, hay Domain using EF Core, việc review bằng mắt dễ bị thiếu. Nên em giải quyết bằng cách dựng 1 unit test dùng thư viện NetArchTest như là hàng rào bảo vệ tự động thay vì dùng kỷ luật để chặn các vi phạm. Mọi vi phạm về ranh giới tầng sẽ bị phát hiện khi chạy unit test, giúp bảo vệ đc kiến trúc
+| Keyword                      | Câu VI                                                                                                                        | Câu EN                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `value - few years`        | Em nghĩ giá trị thật sự của Clean Architecture được thấy sau vài năm                                               | I think we only see the real value of Clean Architecture after a few years                                     |
+| `outdated`                 | Bởi vì công nghệ bị lỗi thời hoặc mình muốn chuyển đổi hạ tầng.                                                | Because technology becomes outdated, or we want to change the infrastructure.                                |
+|                              | Ví dụ dự án có nhiều business đang dùng .NET Framework và mình muốn nâng cấp lên .NET Core.                   | For sample, A project has a lot of business logic on .NET Framework, and we want to upgrade it to .NET Core  |
+| `no CA → tightly coupled` | Nếu không có Clean Architecture, code business bị dính chặt vào thư viện cũ của .net framework, và không có DI. | Without Clean Architecture, the business code is tightly coupled to old .net framework libraries, and no DI. |
+| `rebuild`                  | Khi nâng cấp lên .NET Core, chúng ta gần như phải đập đi xây lại từ đầu.                                       | When upgrading to .NET Core, we almost have to rebuild everything.                                             |
+| `break business`           | Rủi ro vỡ business cực kỳ cao.                                                                                             | It is easy to break the business logic                                                                         |
+| `with CA → plain C#`      | Còn nếu có Clean Architecture, tầng Domain và App chỉ là file C# thuần, ít bị ràng buộc vào third-party.          | With Clean Architecture, the Domain and App layers are just plain C# files with few third-party dependencies.  |
+|                              | Khi nâng cấp, tầng App không cần thay đổi nhiều                                                                       | When upgrading, the App layer doesn't need many changes                                                       |
+| `rebuild API & Infra`      | Mình chỉ viết lại tầng API và Infra.                                                                                     | We just rebuild the API and Infra layers.                                                                      |
+| `pluggable`                | Tóm lại, Clean Architecture biến framework và third-party thành chi tiết kỹ thuật có thể cắm rút được.         | In short, Clean Architecture turns frameworks and third-party libraries into pluggable technical detail       |
+| `business safe`            | Mình có thể thay đổi hạ tầng mà business vẫn an toàn.                                                               | We can change the infra while keeping the business logic safe                                                |
 
-## 1.1 Tại sao em chọn Clean Architecture cho dự án này?
+### Follow-up: sample 2 về DB (quay lại sau khi ổn)
 
-Vì trước khi nghỉ thì dự án cũ của e dùng, e thấy công ty cũng quan tâm về mô hình này, và e cũng từng tự setup vài lần rồi nhưng thật sự chưa hiểu bản chất của nó, e chỉ suy nghĩ hướng kỹ thuật và bắt chước tutorial có sẵn. Nhưng đợt này khi e đưa thêm góc nhìn business vào thì giống như mở được thêm 1 góc nhìn mới và thấy mô hình hay hơn. E cũng tận dụng đòn bẩy AI để đào sâu thêm
+| Keyword                                | Câu VI                                                                                                                       | Câu EN                                                                                                                       |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `Ex: SQL Server → Azure PostgreSQL` | Ví dụ là chuyển DB SQL Server từ on-premise lên Azure với PostgreSQL.                                                | For examble, we migrate an on-premise SQL Server database to PostgreSQL on Azure.                                            |
+| `Domain & App → ORM abstraction`    | Tầng Domain và App hầu như giữ nguyên vì chỉ phụ thuộc ORM abstraction, không reference SQL Server hay PostgreSQL. | The Domain and App layers stay mostly the same because they only depend on the ORM abstraction, not SQL Server or PostgreSQL. |
+| `DB engine → Infra layer`           | Vì DB engine thực tế được setup ở tầng Infra.                                                                         | We setup the actual DB engine in the Infra layer.                                                                            |
+| `migrations / data / raw SQL`        | Về mặt kỹ thuật, chúng ta cần generate migration, xử lý khác biệt dữ liệu và kiểm tra lại raw SQL.             | Technically, we need to generate migrations, handle data type differences, and review raw SQL.                                |
 
-E nhận ra Clean Architecture không đơn thuần là việc chia project ra 4 layers, mà là cơ chế bảo vệ business ổn định ra khỏi phần công nghệ đầy biến động thông qua nguyên tắc dependency inversion. Mũi tên phụ thuộc chỉ được phép đi 1 chiều từ ngoài vào trong, lớp trong không được biết lớp ngoài
+## 1.3 Tại sao dùng feature folder (vertical folder - chia theo tính năng) mà ko dùng layer folder (horizontal layer - chia theo tầng kỹ thuật) - update 5/11 (Why we use feature folders (vertical) instead of layer folders (horizontal))
 
-**Những lý do áp dụng là**:
-
-- **Tách phần ổn định ra khỏi phần biến động**: Domain, Application là phần cốt lõi tạo nên giá trị doanh nghiệp nên cần phải ổn định. Còn phần kỹ thuật như AI, DB, EF Core là phần biến động liên tục. Cần cô lập kỹ thuật ở tầng Infra giúp việc đổi công nghệ mà không làm vỡ business
-- **Cho phép trì hoãn quyết định kỹ thuật**: Tập trung hoàn thiện nghiệp vụ trước, còn DB hay AI cụ thể sẽ quyết định và cắm vào sau.
-- **Dễ dàng unit test**: Vì chỉ cần mock interface là test được logic, chạy cực nhanh
-
-**Còn trade-off cần nhận thức là**:
-
-- Chi phí setup ban đầu sẽ tốn công hơn, nhiều project hơn, tính năng đơn giản cũng phải đi qua 4 layer dễ dẫn đến over engineering.
-
-## 1.2  Tại sao Clean Architecture thấy hay khi đưa trục thời gian vào?
-
-E thấy điểm hay và giá trị thật sự của Clean Architecture là khi đưa trục thời gian vào. sau vài năm, khi công nghệ bị lỗi thời hoặc doanh nghiệp muốn chuyển đổi hạ tầng. có 2 ví dụ giúp mình thấy rõ là:
-
-- ví dụ thứ nhất là dự án có lượng business cực kỳ nhiều, đang dùng .net framework mà muốn nâng cấp lên .net core
-
-  - vấn đề là nếu ko có clean architecture thì code business bị dính chặt vào các thư viện cũ của .net framework, như là khởi tạo cứng DBContext, ko có DI. khi chuyển sang .net core thì gần như phải đập đi xây lại toàn bộ từ đầu, rủi ro vỡ business cực kỳ cao
-  - còn nếu có clean architecture, thì tầng domain và app chỉ là những file c# thuần, ít bị ràng buộc vào third party. khi nâng cấp thì app ko cần update nhiều, re-target framework sang .net core., còn lại chủ yếu viết lại tầng API và Infra
-- ví dụ thứ 2 là di chuyển db sql server từ on-premise lên cloud azure với postgresql
-
-  - tầng domain và app hầu như giữ nguyên vì chỉ phụ thuộc ORM abstraction, ko reference đến sql server hay postgresql, vì db engine thực tế được setup ở tầng Infra
-  - về mặt kỹ thuật thì cần generate migration, xử lý khác dữ liệu, kiểm tra lại raw sql
-
-Tóm lại là Clean Architecture biến các framework, db, third-party thành chi tiết kỹ thuật có thể cắm rút được. doanh nghiệp có thể thay đổi hạ tầng mà business vẫn an toàn
-
-## 1.3 Tại sao dùng feature folder (vertical folder - chia theo tính năng) mà ko dùng layer folder (horizontal layer - chia theo tầng kỹ thuật) - update 5/11
-
-* dự án chia theo layer folder thì sẽ có những folder tên query, command, handler. ví dụ folder query sẽ thấy query của tất cả feature
-  * việc này dẫn đến vấn đề khi muốn sửa 1 tính năng như là SearchTour thì phải làm những việc như: mở folder query tìm file. mở folder handler tìm file. mở folder validator tìm file. mắt mình sẽ phải nhảy qua nhiều folders khác nhau, đây là hiện tượng context switching sẽ khiến mình rất mệt
-
-- còn nếu dự án chia theo feature folder, thì toàn bộ file như là query, handler, validator của 1 tính năng sẽ gom vào 1 folder duy nhất. Ưu điểm là
-
-  - Thứ nhất là khi maintain 1 tính năng, thì chỉ cần mở 1 folder, không cần nhảy nhiều folder
-  - thứ 2 là làm việc nhóm ít bị xung đột vì 2 người làm trên 2 folder khác nhau
-  - thứ 3 là dễ xóa hoặc dọn dẹp tính năng cũ
-
-  TourAgent.Application/ (chia theo kỹ thuật)
+- TourAgent.Application/ (chia theo kỹ thuật)
   ├── Commands/                    <--- Chứa hàng trăm Command của toàn bộ dự án
   │   ├── CreateTourCommand.cs
   ├── Queries/                     <--- Chứa hàng trăm Query của toàn bộ dự án
@@ -88,6 +104,17 @@ Tóm lại là Clean Architecture biến các framework, db, third-party thành 
   │   │   ├── SearchToursResponse.cs
   │   │   └── SearchToursValidator.cs
 
+| Keyword                                     | Câu VI                                                                                                                              | Câu EN                                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `layer folders (query, command, handler)` | Nếu chúng ta chia dự án theo layer folder, chúng ta có các folder như `query`, `command`, và `handler`.               | If we organise the project by layer folders, we have folders like `query`, `command`, and `handler`.              |
+| `query folder → all features`            | folder `query` chứa các query của tất cả feature.                                                                            | The `query` folder holds queries for all features.                                                                    |
+| `update SearchTour → 3 folders`          | Khi chúng ta sửa tính năng `SearchTour`, chúng ta phải mở folder `query`, `handler`, và `validator` để tìm file. | When we update `SearchTour`, we have to open the `query`, `handler`, and `validator` folders to find the files. |
+| `jump folders → context switching`       | Chúng ta phải nhảy qua lại nhiều folder, và việc chuyển ngữ cảnh này làm chúng ta mệt.                                 | We have to jump between many folders, and this context switching makes us tired.                                        |
+| `feature folders → 1 folder`             | Nếu chúng ta chia theo feature folder, chúng ta gom toàn bộ file của một tính năng vào một folder.                        | If we organise by feature folders, we put all files for one feature into one folder.                                    |
+| `maintain → open 1 folder`               | Thứ nhất, khi chúng ta maintain một tính năng, chúng ta chỉ mở một thư mục.                                              | First, when we maintain a feature, we only open one folder.                                                             |
+| `2 devs → 2 folders → fewer conflicts`  | Thứ hai, nhóm ít bị xung đột hơn vì hai người làm trên hai folder khác nhau.                                            | Second, the team has fewer conflicts because two developers work in two different folders.                              |
+| `remove old feature`                      | Thứ ba, chúng ta dễ dàng xoá hoặc dọn dẹp tính năng cũ.                                                                   | Third, we can easily remove or clean up an old feature.                                                                 |
+
 ## 1.4 Dependency Inversion Principle (DIP) là gì? Em áp dụng nó như thế nào trong dự án?
 
 - **Bản chất**: Dependency Inversion là kỹ thuật giúp giảm sự phụ thuộc của module cấp cao vào module cấp thấp, cả 2 sẽ phụ thuộc vào interface.
@@ -101,84 +128,147 @@ Tóm lại là Clean Architecture biến các framework, db, third-party thành 
   - Nếu không nhận thức về DIP: thì ở tầng Infra sẽ tạo class DeepseekClient để gọi API deepseek. Code trong App sẽ dùng trực tiếp class `DeepSeekClient` trong Infra. Luồng reference cũng từ App tới Infra. Hai luồng này đi cùng chiều dẫn đến tầng Business bị phụ thuộc hoàn toàn vào DeepSeek. Sau này nếu muốn đổi từ DeepSeek sang OpenAI thì phải mở tầng App ra sửa code, khả năng vỡ bussiness cao. Muốn viết Unit Test để chạy được thì cần internet, vì bị dính chặt vào `DeepSeekClient`.
   - Nếu áp dụng DIP: thì tầng App hoàn toàn không cần biết dùng DeepSeek hay OpenAI. App sẽ định nghĩa interface `ILlmClient`. Tầng Infra đóng vai trò là người phục vụ, phải reference đến App để implement interface này. Lúc này luồng code (Flow of Control) vẫn từ App sang Infra để request API. Nhưng luồng reference (Source Code Dependency) đã bị bẻ ngược, Infra bắt buộc phải reference App để implement interface. Lợi ích là sau này khi muốn đổi sang OpenAI thì chỉ cần thêm 1 class mới trong Infra, sau đó đổi cấu hình DI trong `Program.cs`. Tầng App không cần thay đổi bất kỳ dòng code nào.
 
----
+| Keyword                             | Câu VI                                                                                                                                | Câu EN                                                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| DIP = giảm phụ thuộc             | Bản chất: Dependency Inversion là kỹ thuật giúp giảm sự phụ thuộc của module cấp cao vào module cấp thấp.               | Core idea: Dependency Inversion is a technique that reduces the dependency of high-level modules on low-level modules. |
+| Cả 2 → interface                  | Cả 2 module sẽ phụ thuộc vào interface.                                                                                           | Both modules depend on an interface.                                                                                   |
+| Tiêu chí phân biệt              | Tiêu chí để phân biệt cấp cao và cấp thấp là:                                                                               | The criteria to separate high-level and low-level modules are:                                                         |
+| Cấp cao: logic, ổn định         | Đối với cấp cao: module này gắn liền với business logic, độc lập với công nghệ, có tính ổn định và ít thay đổi. | High-level modules: They handle business logic, stay independent of technology, are stable, and rarely change.         |
+| Domain + App                        | Trong Clean Architecture, đó là Domain và Application.                                                                             | In Clean Architecture, they are Domain and Application.                                                                |
+| Cấp thấp: tech, hay đổi         | Còn Module cấp thấp: module này gắn liền với công nghệ, thường xuyên thay đổi như là Database, AI, Third-party.        | Low-level modules: They depend on technology and change often, such as Database, AI, or third-party services.          |
+| API + Infra                         | Trong Clean Architecture, đó là API và Infrastructure.                                                                             | In Clean Architecture, they are API and Infrastructure.                                                                |
+| Cấp cao → định nghĩa interface | Quy tắc cần nhớ là: Module cấp cao cần gì thì module cấp cao sẽ định nghĩa interface (hợp đồng).                       | Rule to remember: A high-level module defines the interface (contract) for what it needs.                              |
+| Cấp thấp → implement             | Còn module cấp thấp đóng vai trò là "người phục vụ" sẽ implement interface đó (đến và ký hợp đồng đó).          | A low-level module acts as a "servant", so it implements that interface (comes and signs that contract).               |
 
-## 2.1 Em biết gì về MediatR? - update 5/11
+### Follow-up: ví dụ về nhận thức dependency inversion
 
-Bản chất của MediatR là 1 thư viện giúp giảm sự phụ thuộc giữa caller và handler. Controller ko cần biết handler, controller chỉ cần gửi request đến MediatR, còn MediatR sẽ dùng reflection tìm và điều phối request đến đúng handler lúc runtime.
-
-ưu điểm là:
-
-* xử lý Pipeline behavior mạnh và tiện. Nên dùng với hệ thống lớn có nhiều usecase và nhiều cross cutting phức tạp. Lúc đó thì chi phí dùng thư viện sẽ rẻ hơn chi chí tự viết và bảo trì pipeline riêng
-
-nhược điểm là
-
-* thứ nhất khó trace code: khó theo luồng code khi đọc, vì ko đi thẳng từ controller tới handler đc
-* thứ 2 là dễ bị dev lạm dụng pub/sub để làm message broker trong bộ nhớ, gây mất dữ liệu khi server có vấn đề
-* thứ 3 là ko nên dùng khi dự án vừa và nhỏ, ưu tiên tính tường minh, dễ trace code, loại bỏ rủi ro license
-* lỗi sẽ dời về runtime: quên đăng ký handler thì lúc chạy app và request gọi đến thì mới văng exception, compile time ko phát hiện được
-
-quan điểm của e thì mediatR là công cụ tốt, nhưng ko phải điều kiện bắt buộc đi chung với CQRS. mỗi lựa chọn liên quan đến kiến trúc, kỹ thuật đều có trade-off cần đánh đổi.
-
-## 2.2 Tại sao e không dùng MediatR? - update 5/11
-
-Nguyên nhân chính e không dùng là vì nghe nói bắt đầu apply license. Nhưng vì không dùng nên cũng giúp e có thêm góc nhìn và kiến thức mới, bỏ được ngộ nhận là khi dùng CQRS cần phải dùng MediatR. trong giai đoạn system design thì e áp dụng tư duy AI-First để debate về những ưu điểm, nhược điểm, trade-off giữa việc dùng MediatR và tự viết handler
-
-Những ưu điểm khi tự viết handler là:
-
-* thứ nhất là dễ debug & trace code: có thể dùng tính năng go to implementation để từ controller vào handler
-* thứ 2 là controller thấy rõ ràng các handler, không bị che giấu, tránh biến controller thành 1 túi mù
-* thứ 3 là dự án của e nhỏ, nếu dùng MediatR thì dễ bị over engineering, gây phức tạp hóa
-
-## 2.3 khi ko chọn MediatR mà tự viết thì cần có sự đánh đổi lớn gì ko?
-
-sự đánh đổi lớn nhất khi ko dùng MediatR là chi phí tự phát triển và gánh nặng kiểm tra độ ổn định bị dồn lên vai của team
-
-đầu tiên là cần nhận thức được có những core feature gì mà MediatR có mà mình cũng cần có, như là:
-
-* request / response: 1 request gửi đi thì có 1 handler xử lý
-* publish/subcribe: 1 event bắn ra thì có nhiều handler xử lý
-* pipeline behavior: giống như 1 middleware, cho phép chèn code chạy trước và sau handler như là validation, logging, mở/đóng db transaction
-
-thứ hai là sau khi tạo xong những core feature thì cần có tư duy verification, code chạy được nhưng phải luôn kiểm tra để tăng tính ổn định, tính chính xác cho Production. Trong thời AI thì việc kiểm tra này sẽ không khó như lúc trước nữa, chủ yếu cần có đủ nhận thức về những vấn đề sẽ xảy ra hay ko
-
-Thì có thể chia thành 3 nhóm chính và kiểm tra theo thứ tự ưu tiên
-
-* nhóm 1: là kiểm tra độ chính xác và an toàn - cần test exception, edge case, concurrency, race condition
-* nhóm 2: là kiểm tra tính toàn vẹn, khi thay handler tự viết cho MediatR thì app có xảy ra vấn đề gì ko - cần regression test
-* nhóm 3: là kiểm tra sức chịu tải - cần stress test, benchmark, shadow testing trên môi trường staging
-
-Thông tin thêm:
-
-* stress testing / concurrency testing (kiểm tra rò rỉ bộ nhớ và đa luồng)
-  * khi 1 thư viện ra mắt thì đã đc test với hàng triệu request đồng thời, lỗi thường sẽ xảy ra khi chạy với số lượng request lớn
-  * cách kiểm chứng là viết unit test giả lập nhiều task chạy song song có bị exception gì ko. ví dụ như xung đột DbContext
-* exception handling
-  * trường hợp 3 handler cùng lắng nghe 1 sự kiện, handler 1 thành công, nhưng 2 handler khác bị thất bại và quăng lỗi thì hệ thống sẽ xử lý như thế nào
-  * cách kiểm chứng là phải suy nghĩ nhiều kịch bản exception để chứng minh code xử lý an toàn
-* benchmark testing
-  * kiểm tra hiệu năng thực tế bằng BenchmarkDotNet để so sánh thời gian và lượng RAM được cấp phát để chứng minh code tự chế chạy nhanh hơn và tốn ít RAM hơn
+| Keyword                                     | Câu VI                                                                                                                                                        | Câu EN                                                                                                                                                       |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ví dụ: AI chat                            | Ví dụ trong dự án có tính năng chat với AI:                                                                                                            | Example from my project with the AI chat feature:                                                                                                             |
+| No DIP: Infra tạo DeepSeekClient           | Nếu chúng ta không nhận thức về DIP: ở tầng Infra chúng ta sẽ tạo class `DeepSeekClient` để gọi API DeepSeek.                                  | Without DIP: In the Infra layer, we create a `DeepSeekClient` class to call the DeepSeek API.                                                               |
+| App dùng trực tiếp                       | Code trong App sẽ dùng trực tiếp class `DeepSeekClient` trong Infra.                                                                                     | Code in the App layer uses `DeepSeekClient` from Infra directly.                                                                                            |
+| Reference: App → Infra                     | Luồng reference cũng đi từ App tới Infra.                                                                                                                 | The reference flow also goes from App to Infra.                                                                                                               |
+| Cùng chiều → phụ thuộc DeepSeek        | Hai luồng này đi cùng chiều dẫn đến tầng Business bị phụ thuộc hoàn toàn vào DeepSeek.                                                          | Because both flows go in the same direction, the Business layer depends completely on DeepSeek.                                                               |
+| Đổi OpenAI → sửa App, dễ vỡ           | Sau này nếu chúng ta muốn đổi từ DeepSeek sang OpenAI thì chúng ta phải mở tầng App ra sửa code, khả năng vỡ business cao.                     | Later, if we want to switch from DeepSeek to OpenAI, we have to open the App layer and change the code, which has a high risk of breaking the business logic. |
+| Unit Test cần internet                     | Muốn viết Unit Test để chạy được thì chúng ta cần internet, vì code bị dính chặt vào `DeepSeekClient`.                                       | Also, to run Unit Tests, we need the internet because the code is tightly coupled to `DeepSeekClient`.                                                      |
+| With DIP: App không cần biết             | Nếu chúng ta áp dụng DIP: tầng App hoàn toàn không cần biết dùng DeepSeek hay OpenAI.                                                               | With DIP: The App layer does not need to know whether we use DeepSeek or OpenAI.                                                                              |
+| App → `ILlmClient`                       | App sẽ định nghĩa interface `ILlmClient`.                                                                                                                | The App layer defines the `ILlmClient` interface.                                                                                                           |
+| Infra → ref App + implement                | Tầng Infra đóng vai trò là người phục vụ, nên Infra phải reference đến App để implement interface này.                                         | The Infra layer acts as a servant, so Infra must reference App to implement this interface.                                                                   |
+| Flow of control: App → Infra               | Lúc này luồng code (Flow of Control) vẫn đi từ App sang Infra để request API.                                                                          | At runtime, the flow of control still goes from App to Infra to call the API.                                                                                 |
+| Dependency bẻ ngược: Infra → App        | Nhưng luồng reference (Source Code Dependency) đã bị bẻ ngược, Infra bắt buộc phải reference App để implement interface.                          | However, the source code dependency is inverted, so Infra must reference App to implement the interface.                                                      |
+| Đổi OpenAI → class mới + `Program.cs` | Lợi ích là sau này khi chúng ta muốn đổi sang OpenAI thì chỉ cần thêm 1 class mới trong Infra, sau đó đổi cấu hình DI trong `Program.cs`. | The benefit is that when we want to switch to OpenAI later, we only need to add one new class in Infra and update the DI setup in `Program.cs`.             |
+| App không đổi 1 dòng                    | Tầng App không cần thay đổi bất kỳ dòng code nào.                                                                                                     | The App layer does not need to change any line of code.                                                                                                       |
 
 ---
 
-## 3.1 Tại sao nên dùng Rich Domain Model?
+## 2.1 Em biết gì về MediatR? - update 5/11 (What do you know about MediatR?)
 
-Mục đích chính của Rich Domain Model là chặn việc business logic bị phân tán và hỏng dữ liệu
+| Keyword                            | Câu VI                                                                                                                                                    | Câu EN                                                                                                                                                |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MediatR → giảm phụ thuộc       | Bản chất của MediatR là 1 thư viện giúp giảm sự phụ thuộc giữa caller và handler.                                                             | In essence, MediatR is a library that reduces coupling between the caller and the handler.                                                             |
+| Controller ≠ biết handler        | Controller không cần biết handler.                                                                                                                      | The controller does not need to know about the handler.                                                                                                |
+| Controller → gửi MediatR         | Controller chỉ cần gửi request đến MediatR.                                                                                                           | It only sends the request to MediatR.                                                                                                                  |
+| Reflection @ runtime               | MediatR dùng reflection để tìm và điều phối request đến đúng handler lúc runtime.                                                             | MediatR uses reflection to find and route the request to the right handler at runtime.                                                                 |
+| Ưu điểm:                        | Ưu điểm là:                                                                                                                                            | The advantages are:                                                                                                                                    |
+| Pipeline behaviour mạnh           | MediatR xử lý pipeline behaviour mạnh và tiện.                                                                                                        | MediatR has strong and convenient pipeline behaviour handling.                                                                                         |
+| Hệ thống lớn + cross-cutting    | Chúng ta nên dùng cho hệ thống lớn có nhiều use case và nhiều cross-cutting phức tạp.                                                          | We should use it for large systems with many use cases and complex cross-cutting concerns.                                                             |
+| Chi phí thư viện < tự viết    | Lúc đó, chi phí dùng thư viện sẽ rẻ hơn chi phí chúng ta tự viết và bảo trì pipeline riêng.                                              | In that case, using the library costs less than writing and maintaining our own pipeline.                                                              |
+| Nhược điểm:                    | Nhược điểm là:                                                                                                                                        | The disadvantages are:                                                                                                                                 |
+| #1 Khó trace                      | Thứ nhất, code khó trace.                                                                                                                               | First, the code is hard to trace.                                                                                                                      |
+| ≠ đi thẳng handler              | Chúng ta khó theo dõi luồng code khi đọc, vì không đi thẳng từ controller tới handler được.                                                 | We struggle to follow the code flow when reading because we cannot jump straight from the controller to the handler.                                   |
+| #2 Lạm dụng pub/sub              | Thứ hai, dev dễ lạm dụng pub/sub để làm message broker trong bộ nhớ.                                                                              | Second, developers can easily misuse pub/sub as an in-memory message broker.                                                                           |
+| Server lỗi → mất data           | Việc này gây mất dữ liệu khi server có vấn đề.                                                                                                   | This causes data loss when the server has an issue.                                                                                                    |
+| #3 Dự án nhỏ ≠ dùng           | Thứ ba, chúng ta không nên dùng khi dự án vừa và nhỏ, để ưu tiên tính tường minh, dễ trace code và loại bỏ rủi ro license.           | Third, we should not use MediatR for small or medium projects, so we can prioritise clarity, easy code tracing, and avoid licence issue                |
+| ~~#4 Lỗi → runtime~~            | ~~Lỗi sẽ dời về runtime.~~                                                                                                                            | ~~Errors move to runtime.~~                                                                                                                           |
+| ~~Quên đăng ký → exception~~ | ~~Nếu chúng ta quên đăng ký handler, app chỉ văng exception khi chạy và có request gọi đến, chứ compile time không phát hiện được.~~ | ~~If we forget to register a handler, the app only throws an exception when it runs and receives a request, and we cannot catch it at compile time.~~ |
+| Quan điểm: ≠ bắt buộc CQRS    | Quan điểm của em thì MediatR là công cụ tốt, nhưng không phải điều kiện bắt buộc đi chung với CQRS.                                      | In my view, MediatR is a good tool, but it is not a requirement for CQRS.                                                                              |
+| Mọi lựa chọn = trade-off        | Mỗi lựa chọn liên quan đến kiến trúc, kỹ thuật đều có trade-off cần đánh đổi.                                                            | Every architectural and technical choice has trade-offs.                                                                                               |
 
-Trong Rich Domain Model có 2 thành phần quan trọng là: property với private setter và Factory Method. 2 thành phần này là hàng rào bảo vệ tính đúng đắn của entity, ko bị rơi vào trạng thái invalid
+## 2.2 Tại sao e không dùng MediatR? (Why I do not use MediatR)
 
-Thử tưởng tượng có logic kiểm tra Giá > 0. trong Handler A tạo tour thì nhớ check. Handler B có 1 dev mới vào làm feature import từ excel quên check. Handler C làm feature sync từ bên thứ 3 cũng ko check. Hậu quả là trong table có những record sai, giá = 0, hoặc thậm chí là âm
+| Keyword                               | Câu VI                                                                                                                                                                   | Câu EN                                                                                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| main reason / licence                 | Nguyên nhân chính em không dùng là vì em nghe nói họ bắt đầu áp dụng license.                                                                               | The main reason I do not use it is that I heard they started applying a licence.                                                                          |
+| new perspective / knowledge           | Nhưng vì không dùng nên cũng giúp em có thêm góc nhìn và kiến thức mới.                                                                                    | However, not using it also gives me a new perspective and new knowledge.                                                                                  |
+| misconception / CQRS                  | Em bỏ được ngộ nhận là khi dùng CQRS thì cần phải dùng MediatR.                                                                                               | I dropped the misconception that we must use MediatR when using CQRS.                                                                                     |
+| system design / AI-First / trade-offs | Trong giai đoạn system design thì em áp dụng tư duy AI-First để debate về ưu điểm, nhược điểm, trade-off giữa việc dùng MediatR và tự viết handler. | During the system design phase, I applied an AI-First mindset to debate the pros, cons, and trade-offs between using MediatR and writing my own handlers. |
+| advantages / own handlers             | Những ưu điểm khi tự viết handler là:                                                                                                                              | The advantages of writing my own handlers are:                                                                                                            |
+| 1st / debug & trace                   | Thứ nhất là dễ debug và trace code.                                                                                                                                  | First, it is easy to debug and trace the code.                                                                                                            |
+| Go to Implementation                  | Em có thể dùng tính năng Go to Implementation để từ controller đi vào handler.                                                                                  | I can use the Go to Implementation feature to go from the controller to the handler.                                                                      |
+| 2nd / clear handlers                  | Thứ hai là controller thấy rõ ràng các handler, không bị che giấu.                                                                                               | Second, the controller shows the handlers clearly without hiding them.                                                                                    |
+| avoid / black box                     | Điều này tránh biến controller thành một "túi mù".                                                                                                               | This avoids turning the controller into a "black box".                                                                                                    |
+| 3rd / small project                   | Thứ ba là dự án của em nhỏ.                                                                                                                                         | Third, my project is small.                                                                                                                               |
+| over-engineering / complexity         | Nếu em dùng MediatR thì dễ bị over-engineering, gây phức tạp hóa.                                                                                                | If I use MediatR, it can easily lead to over-engineering and add complexity.                                                                              |
 
-- Ưu điểm
-  - Thứ nhất là Rich Domain Model sẽ giải quyết vấn đề này bằng cách đưa logic vào Entity thông qua Factory Method như là Create, Update, bất kỳ ai muốn tạo, cập nhật entity đều bắt buộc đi qua cổng này (vì constructor đã set là private nên không thể khởi tạo instance như bình thường được)
-  - thứ 2 là dễ unit test
-- còn nhược điểm là ko thể gọi db, vì Domain không phụ thuộc Infra, nên sẽ phải check ở tầng Application
+## 2.3 khi ko chọn MediatR mà tự viết thì cần có sự đánh đổi lớn gì ko? (If we skip MediatR and write our own solution, what is the biggest trade-off?)
 
-## 3.2 Làm sao phân biệt khi nào logic nên để trong Domain hay Application
+| Keyword                     | Câu VI                                                                                                                                                                         | Câu EN                                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| biggest trade-off           | Sự đánh đổi lớn nhất khi không dùng MediatR là chi phí tự phát triển và gánh nặng kiểm tra độ ổn định bị dồn lên vai của team.                       | The biggest trade-off when we skip MediatR is that our team takes on the development cost and the burden of stability testing.                                      |
+| core features (lead-in)     | Đầu tiên, chúng ta cần nhận thức được có những core feature gì mà MediatR có mà mình cũng cần có, như là:                                                 | First, we need to know which core features of MediatR we also need, such as:                                                                                        |
+| request / response          | Request / response: 1 request gửi đi thì có 1 handler xử lý.                                                                                                              | Request / response: When we send one request, one handler processes it.                                                                                             |
+| publish / subscribe         | Publish / subscribe: 1 event bắn ra thì có nhiều handler xử lý.                                                                                                           | Publish / subscribe: When the system publishes one event, multiple handlers process it.                                                                             |
+| pipeline behaviour          | Pipeline behavior: giống như 1 middleware, cho phép chúng ta chèn code chạy trước và sau handler như là validation, logging, mở/đóng DB transaction.              | Pipeline behaviour: It works like middleware and lets us run code before and after a handler, such as validation, logging, or opening and closing a DB transaction. |
+| verification mindset        | Thứ hai, sau khi tạo xong những core feature thì chúng ta cần có tư duy verification.                                                                                   | Second, after we build these core features, we need a verification mindset.                                                                                         |
+| test for production         | Code chạy được nhưng chúng ta phải luôn kiểm tra để tăng tính ổn định, tính chính xác cho Production.                                                        | The code works, but we must always test it to improve stability and accuracy for production.                                                                        |
+| AI era + awareness          | Trong thời AI thì việc kiểm tra này sẽ không khó như lúc trước nữa, chủ yếu là chúng ta cần có đủ nhận thức về những vấn đề sẽ xảy ra hay không. | In the AI era, this testing is not as hard as before; the main thing is whether we are aware of the issues that can happen.                                         |
+| 3 priority groups (lead-in) | Chúng ta có thể chia thành 3 nhóm chính và kiểm tra theo thứ tự ưu tiên:                                                                                            | We can split this into three main groups and test them in priority order:                                                                                           |
+| Group 1: safety             | Nhóm 1 là kiểm tra độ chính xác và an toàn — chúng ta cần test exception, edge case, concurrency, race condition.                                                   | Group 1 is checking accuracy and safety — we need to test exceptions, edge cases, concurrency, and race conditions.                                                |
+| Group 2: integrity          | Nhóm 2 là kiểm tra tính toàn vẹn: khi thay handler tự viết cho MediatR thì app có xảy ra vấn đề gì không — cần regression test.                               | Group 2 is checking integrity: when we replace MediatR with custom handlers, we need regression tests to see if any issues happen in the app.                       |
+| Group 3: load capacity      | Nhóm 3 là kiểm tra sức chịu tải — cần stress test, benchmark, shadow testing trên môi trường staging.                                                               | Group 3 is checking load capacity — we need stress tests, benchmarks, and shadow testing on the staging environment.                                               |
 
-Có 2 câu hỏi dùng để xác định vị trí đặt logic. câu đầu tiên là logic này có cần gọi db ko? nếu có thì đặt trong app, nếu không thì hỏi câu thứ 2. logic này xoay quanh 1 entity hay nhiều entity. Nếu 1 thì đặt trong entity, nếu nhiều thì đặt trong app
+### Follow up: thông tin thêm về từng loại test
 
-ví dụ: cần check db thì trong app như là email user tồn tại. Nếu 1 entity thì check trong entity như là giá tour > 0. Nếu nhiều entity thì check trong app như là mã voucher có áp dụng cho tour được không?
+| Keyword                        | Câu VI                                                                                                                                                                                             | Câu EN                                                                                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| additional notes (lead-in)     | Thông tin thêm:                                                                                                                                                                                   | Additional notes:                                                                                                                                                      |
+| stress / concurrency (heading) | Stress testing / concurrency testing (kiểm tra rò rỉ bộ nhớ và đa luồng):                                                                                                                   | Stress testing / concurrency testing (checking memory leaks and multithreading):                                                                                       |
+| library + millions of requests | Khi 1 thư viện ra mắt thì nó đã được test với hàng triệu request đồng thời; lỗi thường sẽ xảy ra khi chạy với số lượng request lớn.                                      | When a library is released, it has already been tested with millions of concurrent requests; bugs usually happen when the system runs with a large number of requests. |
+| parallel unit test             | Cách kiểm chứng là chúng ta viết unit test giả lập nhiều task chạy song song xem có bị exception gì không, ví dụ như xung đột DbContext.                                         | To verify this, we write unit tests that simulate many tasks running in parallel to see if any exceptions happen, such as a DbContext conflict.                        |
+| exception handling (heading)   | Exception handling:                                                                                                                                                                                 | Exception handling:                                                                                                                                                    |
+| 3 handlers, 2 fail             | Trường hợp 3 handler cùng lắng nghe 1 sự kiện, handler 1 thành công, nhưng 2 handler khác bị thất bại và quăng lỗi thì hệ thống sẽ xử lý như thế nào?                     | For example, three handlers listen to the same event; handler 1 succeeds, but the other two handlers fail and throw errors—how will the system handle this?           |
+| exception scenarios            | Cách kiểm chứng là chúng ta phải suy nghĩ nhiều kịch bản exception để chứng minh code xử lý an toàn.                                                                                | To verify this, we must think of many exception scenarios to prove that our code handles them safely.                                                                  |
+| benchmark testing (heading)    | Benchmark testing:                                                                                                                                                                                  | Benchmark testing:                                                                                                                                                     |
+| BenchmarkDotNet + RAM          | Chúng ta kiểm tra hiệu năng thực tế bằng BenchmarkDotNet để so sánh thời gian và lượng RAM được cấp phát, để chứng minh code tự chế chạy nhanh hơn và tốn ít RAM hơn. | We check real performance with BenchmarkDotNet to compare execution time and allocated RAM, to prove that our custom code runs faster and uses less RAM.               |
+
+---
+
+## 3.1 Tại sao nên dùng Rich Domain Model? (Why should we use a Rich Domain Model?)
+
+| Keyword                           | Câu VI                                                                                                                                         | Câu EN                                                                                                                                       |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main goal: logic + data           | Mục đích chính của Rich Domain Model là chặn việc business logic bị phân tán và hỏng dữ liệu.                                    | The main goal of a Rich Domain Model is to prevent scattered business logic and corrupted data.                                               |
+| 2 parts: private setter + Factory | Trong Rich Domain Model có 2 thành phần quan trọng là property với private setter và Factory Method.                                     | A Rich Domain Model has two key parts: properties with private setters and Factory Methods.                                                   |
+| Protect entity (no invalid)       | 2 thành phần này bảo vệ tính đúng đắn của entity, để entity không bị rơi vào trạng thái invalid.                             | These two parts protect the entity, so it cannot enter an invalid state.                                                                      |
+| Example: Price > 0                | Thử tưởng tượng chúng ta có logic kiểm tra Giá > 0.                                                                                    | Imagine we have a rule that Price must be greater than 0.                                                                                     |
+| Handler A: remember               | Trong Handler A tạo tour, chúng ta nhớ check.                                                                                                | In Handler A for creating a tour, we remember to check it.                                                                                    |
+| Handler B: new dev forgets        | Ở Handler B, 1 dev mới vào làm feature import từ Excel và quên check.                                                                    | In Handler B, a new developer builds an Excel import feature and forgets to check it.                                                         |
+| Handler C: sync skips             | Ở Handler C, dev làm feature sync từ bên thứ 3 cũng không check.                                                                         | In Handler C, the developer who builds a third-party sync feature also does not check it.                                                     |
+| Result: 0 or negative             | Hậu quả là trong table có những record sai, giá = 0, hoặc thậm chí là âm.                                                            | As a result, the table gets bad records where the price is 0 or even negative.                                                                |
+| Advantages                        | Ưu điểm:                                                                                                                                     | Advantages:                                                                                                                                   |
+| 1. Put logic in Entity            | Thứ nhất là Rich Domain Model giải quyết vấn đề này bằng cách đưa logic vào Entity thông qua Factory Method như Create, Update. | First, a Rich Domain Model solves this problem by putting the logic inside the Entity through Factory Methods like `Create` and `Update`. |
+| Must use entry point              | Bất kỳ ai muốn tạo hoặc cập nhật entity đều bắt buộc phải đi qua cổng này.                                                       | Anyone who wants to create or update the entity must go through this entry point.                                                             |
+| Private constructor               | (Vì constructor đã set là private nên chúng ta không thể khởi tạo instance như bình thường được.)                              | Because the constructor is private, we cannot create an instance in the normal way.                                                           |
+| 2. Easy unit test                 | Thứ hai là nó dễ unit test.                                                                                                                 | Second, it is easy to unit test.                                                                                                              |
+| Downside: no DB call              | Còn nhược điểm là nó không thể gọi DB, vì Domain không phụ thuộc Infra.                                                           | On the downside, it cannot call the DB because the Domain layer does not depend on Infrastructure.                                            |
+| Check in Application              | Vì vậy chúng ta sẽ phải check ở tầng Application.                                                                                        | So we have to do that check in the Application layer.                                                                                         |
+
+## 3.2 Làm sao phân biệt khi nào logic nên để trong Domain hay Application (How do we know when to put logic in Domain or Application?)
+
+| Keyword                           | Câu VI                                                                                                                      | Câu EN                                                                                                                   |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `2 câu hỏi → vị trí logic` | Có 2 câu hỏi để chúng ta xác định vị trí đặt logic.                                                             | We use two questions to decide where to put logic.                                                                        |
+| `Câu 1: gọi DB?`              | Câu đầu tiên là: logic này có cần gọi DB không?                                                                    | The first question is: does this logic need to call the DB?                                                               |
+| `Có → App layer`              | Nếu có, chúng ta đặt nó trong Application layer.                                                                       | If yes, we put it in the Application layer.                                                                               |
+| `Không → Câu 2`              | Nếu không, chúng ta hỏi câu thứ hai.                                                                                   | If no, we ask the second question.                                                                                        |
+| `1 hay nhiều entity?`          | Logic này xoay quanh 1 entity hay nhiều entity?                                                                            | Does this logic involve one entity or multiple entities?                                                                  |
+| `1 → Entity`                   | Nếu 1, chúng ta đặt nó trong entity.                                                                                    | If one, we put it in the entity.                                                                                          |
+| `Nhiều → App layer`           | Nếu nhiều, chúng ta đặt nó trong Application layer.                                                                    | If multiple, we put it in the Application layer.                                                                          |
+| `VD: check DB (email)`          | Ví dụ, cần check DB thì chúng ta đặt trong Application layer, như là check email user tồn tại.                    | For example, if we need to check the DB, we put it in the Application layer, such as checking if a user email exists.     |
+| `VD: 1 entity (giá > 0)`       | Nếu 1 entity thì chúng ta check trong entity, như là giá tour > 0.                                                     | If it is one entity, we check it in the entity, such as checking if the tour price is greater than 0.                     |
+| `VD: nhiều entity (voucher)`   | Nếu nhiều entity thì chúng ta check trong Application layer, như là mã voucher có áp dụng cho tour được không. | If there are multiple entities, we check it in the Application layer, such as whether a voucher code can apply to a tour. |
+
+* Cụm ví dụ sau such as: Dùng such as + V-ing hoặc such as whether + S + V (such as checking if..., such as whether a voucher code can apply to a tour)
 
 ## 3.3 Tại sao cần private constructor trong entity?
 
@@ -191,16 +281,24 @@ backing field là 1 private field nằm phía sau public readonly property và �
 
 ## 3.5 Tại sao dùng Result thay vì Exception?
 
-E tách theo bản chất của lỗi. Những lỗi business đoán được như là not found, validation fail thì e sẽ dùng Result. Còn Exception sẽ chỉ dành cho những tình huống bất thường như mất kết nối db, timeout sẽ bắt ở global exception và trả 500. cả 2 đường đều ra cùng 1 format là ProblemDetails
-
-còn lý do phụ là performance. có 1 benchmark trên .NET cho thấy khi có lỗi thì Result chạy nhanh hơn Exception 40 lần, còn cấp phát bộ nhớ thì ít hơn khoảng 26 lần. Khi không có lỗi thì hai cách gần như ngang nhau. Nên chênh lệch chỉ đáng kể khi lỗi xảy ra thường xuyên, ví dụ validation fail nhiều hoặc bị tấn công bằng cách spam request sai
-
-* trade-off khi dùng Result là
-  * Code dài hơn: vì Result phải truyền ngược qua từng tầng như là Domain lên Handler
-  * Tầng controller phải check và map status code: phải tạo extension method để map các error, status code theo chuẩn ProblemsDetails
-  * Dù dùng Result nhưng vẫn cần phải có middleware để bắt exception và trả 500. Tức là hệ thống phải dùng cả 2
-* Thông tin thêm
-  * đối với authentication và authorization (401) thì sẽ bắt ở middleware trước khi đến controller, handler. result chỉ nên chứa lỗi bussiness như Validation (400), Not Found (404)
+| Keyword                                        | Câu VI                                                                                                                                                   | Câu EN                                                                                                                                                          |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| separate / nature of error                     | E tách theo bản chất của lỗi.                                                                                                                        | I separate them by the nature of the error.                                                                                                                      |
+| predictable business → Result                 | Những lỗi business đoán được như là not found, validation fail thì e sẽ dùng Result.                                                          | For predictable business errors like "not found" or validation failures, I use `Result`.                                                                       |
+| Exception = unexpected                         | Còn Exception sẽ chỉ dành cho những tình huống bất thường như mất kết nối db, timeout.                                                      | Exceptions are only for unexpected situations like a lost database connection or a timeout.                                                                      |
+| global handler → 500                          | Global exception sẽ bắt các lỗi đó và trả 500.                                                                                                    | The global exception handler catches them and returns 500.                                                                                                       |
+| same format: ProblemDetails                    | Cả 2 đường đều ra cùng 1 format là ProblemDetails.                                                                                                | Both paths return the same `ProblemDetails` format.                                                                                                            |
+| minor reason: performance                      | Còn lý do phụ là performance.                                                                                                                         | Another minor reason is performance.                                                                                                                             |
+| benchmark: 40x faster, 26x less memory         | Có 1 benchmark trên .NET cho thấy khi có lỗi thì Result chạy nhanh hơn Exception 40 lần, còn cấp phát bộ nhớ thì ít hơn khoảng 26 lần. | A .NET benchmark shows that when an error happens, `Result` runs 40 times faster than an `Exception` and allocates about 26 times less memory.               |
+| no error → almost same                        | Khi không có lỗi thì hai cách gần như ngang nhau.                                                                                                  | When there is no error, both approaches are almost the same.                                                                                                     |
+| significant when frequent / spam               | Nên chênh lệch chỉ đáng kể khi lỗi xảy ra thường xuyên, ví dụ validation fail nhiều hoặc bị tấn công bằng cách spam request sai.     | So the difference is only significant when errors happen often, for example when validation fails a lot or someone spams invalid requests.                       |
+| trade-offs of Result                           | Trade-off khi dùng Result là:                                                                                                                           | The trade-offs of using `Result` are:                                                                                                                          |
+| more code: Domain → Handler                   | Code dài hơn: vì chúng ta phải truyền Result ngược qua từng tầng như là Domain lên Handler.                                                  | More code: we have to pass `Result` back up through each layer, such as from Domain to Handler.                                                                |
+| controller: extension method → ProblemDetails | Tầng controller phải check và map status code: chúng ta phải tạo extension method để map các error, status code theo chuẩn ProblemDetails.      | The controller layer has to check and map status codes: we have to create an extension method to map errors and status codes to the `ProblemDetails` standard. |
+| still need middleware → use both              | Dù dùng Result nhưng hệ thống vẫn cần phải có middleware để bắt exception và trả 500. Tức là hệ thống phải dùng cả 2.                | Even when we use `Result`, we still need middleware to catch exceptions and return 500. That means the system has to use both.                                 |
+| additional note                                | Thông tin thêm:                                                                                                                                         | Additional note:                                                                                                                                                 |
+| auth (401) → middleware first                 | Đối với authentication và authorization (401) thì middleware sẽ bắt trước khi request đến controller, handler.                                 | For authentication and authorization (401), the middleware catches them before the request reaches the controller or handler.                                    |
+| Result = 400, 404 only                         | Result chỉ nên chứa lỗi business như Validation (400), Not Found (404).                                                                              | `Result` should only contain business errors like Validation (400) or Not Found (404).                                                                         |
 
 ## 3.6 Các sai lầm thường gặp khi throw exception trong .NET
 
@@ -230,3 +328,21 @@ Thông tin thêm
 * thêm thông tin chi tiết:
   * đối với ReactJs gõ tìm kiếm, muốn ngắt thì phải dùng AbortController để chủ động ngắt TCP socket
   * đối với postman nếu send 2 request thì xem như 2 lần độc lập, không ngắt socket. muốn ngắt thì phải bấm Cancel
+
+---
+
+## 4. e đang quản lý connection string như thế nào?
+
+* nguyên tắc: secret không nên nằm trong source code
+  * local thì lưu trong user secret
+  * cloud thì lưu trong environment variable. ngoài ra còn cách dùng key vault và managed identity
+* khi có nghi vấn lộ thì cần rotate ngay
+
+## em có biết vấn đề của variable environment không?
+
+những vấn đề của environment là:
+
+* ai có quyền portal đều xem và chỉnh sửa đc, ko phân quyền đc
+* ko có audit xem ai đã đọc key, không quản lý tập trung
+
+có thể dùng key vault để giải quyết các vấn đề mà variable environment gặp phải
