@@ -8,6 +8,8 @@ namespace TourAgent.Evals.Graders;
 /// Chấm Zero-Hallucination về số tiền: mọi số tiền VND xuất hiện trong câu trả lời phải
 /// thuộc dữ liệu seed, là bội số nguyên (1–20 khách) của một số seed, hoặc nằm trong ExtraAllowedAmounts.
 /// Nhận dạng các dạng "35.990.000", "35,990,000", "35990000" và "35,99 triệu".
+/// Số điện thoại Việt Nam (10 chữ số bắt đầu bằng 0, có thể có dấu phân cách) được lọc ra trước khi extract
+/// để tránh false positive (ví dụ: SĐT 0912345678 bị nhận nhầm thành 912.345.678 VND).
 /// </summary>
 public sealed class NumberGroundingGrader : IEvalGrader
 {
@@ -15,9 +17,28 @@ public sealed class NumberGroundingGrader : IEvalGrader
     private const long MinimumAmountVnd = 100_000;
     private const long MillionRoundingToleranceVnd = 50_000; // "36 triệu" làm tròn 0,1 triệu
 
+    /// <summary>
+    /// Regex trích xuất số tiền có separator: "35.990.000", "35,990,000".
+    /// </summary>
     private static readonly Regex SeparatedAmountRegex = new(@"\d{1,3}(?:[.,]\d{3})+", RegexOptions.Compiled);
+
+    /// <summary>
+    /// Regex trích xuất số tiền liên tiếp không có separator: "35990000".
+    /// </summary>
     private static readonly Regex PlainAmountRegex = new(@"(?<![\d.,])\d{6,}(?![\d.,])", RegexOptions.Compiled);
+
+    /// <summary>
+    /// Regex trích xuất số tiền dạng "x triệu": "35,99 triệu".
+    /// </summary>
     private static readonly Regex MillionRegex = new(@"(\d+(?:[.,]\d+)?)\s*(?:triệu|tr\b)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// Regex nhận dạng số điện thoại Việt Nam (10 chữ số bắt đầu bằng 0, có thể có dấu phân cách . hoặc -).
+    /// Ví dụ: "0912345678", "0912.345.678", "0912-345-678".
+    /// </summary>
+    private static readonly Regex PhoneNumberRegex = new(
+        @"0\d{1,2}[.\-]\d{3}[.\-]\d{3}|0\d{9}",
+        RegexOptions.Compiled);
 
     /// <inheritdoc />
     public IReadOnlyList<string> Grade(EvalGradeContext context)
@@ -34,7 +55,11 @@ public sealed class NumberGroundingGrader : IEvalGrader
         }
 
         var failures = new List<string>();
-        foreach (var (amount, toleranceVnd) in ExtractAmounts(context.Result.ResponseText).Distinct())
+
+        // Lọc SĐT ra khỏi text trước khi extract amounts để tránh false positive
+        var textWithoutPhone = PhoneNumberRegex.Replace(context.Result.ResponseText, "___SĐT___");
+
+        foreach (var (amount, toleranceVnd) in ExtractAmounts(textWithoutPhone).Distinct())
         {
             if (!IsGrounded(amount, toleranceVnd, allowed))
             {
@@ -47,8 +72,9 @@ public sealed class NumberGroundingGrader : IEvalGrader
 
     /// <summary>
     /// Trích mọi số tiền VND (đã quy về đồng) từ văn bản trả lời.
+    /// Text đầu vào đã được lọc bỏ SĐT trước khi gọi phương thức này.
     /// </summary>
-    /// <param name="text">Văn bản câu trả lời của agent.</param>
+    /// <param name="text">Văn bản câu trả lời của agent (đã lọc SĐT).</param>
     /// <returns>Danh sách (số tiền đồng, sai số làm tròn cho phép) lớn hơn ngưỡng tối thiểu.</returns>
     public static IReadOnlyList<(long Amount, long ToleranceVnd)> ExtractAmounts(string text)
     {
