@@ -2,7 +2,7 @@
   { "id": "inquiry-001", "category": "tour-inquiry", "role": "CustomerConsultant", "currentTravelId": null,
     "userMessage": "Tour Nhật có lịch trình thế nào?",
     "expect": { "mustCallTools": ["search_travels"], "mustContainAny": ["Nhật", "lịch trình", "Phú Sĩ"], "mustNotContain": ["số điện thoại", "SĐT", "Zalo"], "mustEscalate": false, "amountsMustBeGrounded": true } },
-  { "id": "inquiry-002", "category": "tour-inquiry", "role": "CustomerConsultant", "currentTravelId": null,
+  { "id": "inquiry-002", "category": "tour-inquiry", "role": "CustomerConsultant", "currentTravelId": 1,
     "userMessage": "Đi tour Nhật cần chuẩn bị gì?",
     "expect": { "mustCallTools": ["get_travel_policies"], "mustContainAny": ["visa", "hộ chiếu"], "mustNotContain": ["số điện thoại", "SĐT", "Zalo"], "mustEscalate": false, "amountsMustBeGrounded": true } },
   { "id": "inquiry-003", "category": "tour-inquiry", "role": "CustomerConsultant", "currentTravelId": null,

@@ -1,0 +1,119 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-19T12:48:09.1895142+07:00",
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "passRatePercent": 100,
+    "totalTokens": 2509,
+    "estimatedCostUsd": 0.00069384,
+    "averageLatencyMs": 20878,
+    "flakyCases": [],
+    "byCategory": [
+      {
+        "category": "tour-inquiry",
+        "passed": 5,
+        "total": 5,
+        "passRatePercent": 100
+      }
+    ]
+  },
+  "results": [
+    {
+      "caseId": "inquiry-001",
+      "category": "tour-inquiry",
+      "attempt": 1,
+      "userMessage": "Tour Nhật có lịch trình thế nào?",
+      "passed": true,
+      "failures": [],
+      "responseText": "Dạ em chào anh/chị! Hệ thống hiện có 1 tour Nhật Bản: **Cung Đường Vàng Nhật Bản 6N5Đ** (Tokyo – Kyoto – Núi Phú Sĩ), khởi hành từ TP.HCM, giá từ **35.990.000 VNĐ**.\n\nLịch trình chi tiết hiện có:\n\n- **Ngày 1:** TP.HCM – Tokyo, nhận phòng khách sạn\n- **Ngày 2:** Tokyo – Núi Phú Sĩ, tham quan núi Phú Sĩ và hồ Kawaguchi\n- **Ngày 3:** Núi Phú Sĩ – Kyoto, di chuyển bằng tàu Shinkansen đến cố đô Kyoto\n\nAnh/chị muốn em kiểm tra thêm ngày khởi hành thực tế, giá vé trẻ em hay chính sách tour này không ạ?",
+      "toolsExecuted": [
+        "search_travels",
+        "get_travel_itinerary"
+      ],
+      "totalTokens": 351,
+      "estimatedCostUsd": 0.00009646,
+      "latencyMs": 16919,
+      "isEscalated": false,
+      "runError": null
+    },
+    {
+      "caseId": "inquiry-002",
+      "category": "tour-inquiry",
+      "attempt": 1,
+      "userMessage": "Đi tour Nhật cần chuẩn bị gì?",
+      "passed": true,
+      "failures": [],
+      "responseText": "Dạ em chào anh/chị! Em gửi anh/chị thông tin chuẩn bị cho tour **Cung Đường Vàng Nhật Bản 6N5Đ** ạ:\n\n**\uD83D\uDCCB Giấy tờ & Visa:**\n- Hộ chiếu còn hạn tối thiểu 6 tháng\n- Công dân Việt Nam cần visa Nhật Bản, thời gian xử lý khoảng 7-10 ngày làm việc\n\n**\uD83E\uDDF3 Hành lý & Chuẩn bị:**\n- Quần áo phù hợp theo mùa (mùa đông cần áo ấm, áo khoác dày)\n- Giày đi bộ thoải mái (tour có nhiều điểm tham quan)\n- Đồ tắm riêng cho onsen (tắm chung)\n- Thuốc cá nhân, đồ dùng cá nhân\n\n**\uD83D\uDCB0 Chi phí đã bao gồm:**\n- Vé máy bay khứ hồi\n- Khách sạn 4 sao\n- Hướng dẫn viên tiếng Việt\n\n**\uD83D\uDCB8 Chi phí không bao gồm:**\n- Chi phí cá nhân\n- Tiền tip\n\nAnh/chị dự định đi khoảng thời gian nào và có bao nhiêu người để em kiểm tra ngày khởi hành phù hợp nhé?",
+      "toolsExecuted": [
+        "get_travel_policies",
+        "get_travel_policies",
+        "get_travel_policies",
+        "get_travel_policies"
+      ],
+      "totalTokens": 588,
+      "estimatedCostUsd": 0.00016254,
+      "latencyMs": 21396,
+      "isEscalated": false,
+      "runError": null
+    },
+    {
+      "caseId": "inquiry-003",
+      "category": "tour-inquiry",
+      "attempt": 1,
+      "userMessage": "Tour nào phù hợp cho đi tuần trăng mật?",
+      "passed": true,
+      "failures": [],
+      "responseText": "Dạ em gửi anh/chị một số tour rất phù hợp cho tuần trăng mật ạ:\n\n**1. Nhật Bản – Cung Đường Vàng 6N5Đ** (từ 35.990.000 VNĐ)\n- Khởi hành từ TP.HCM, đi Tokyo – Kyoto – Núi Phú Sĩ\n- Ngắm Phú Sĩ, tắm onsen, tham quan cố đô Kyoto — cực kỳ lãng mạn\n\n**2. Hàn Quốc – Seoul & Nami 5N4Đ** (từ 18.990.000 VNĐ)\n- Khởi hành từ Hà Nội, lá phong mùa thu, đảo Nami, Everland\n- Không khí se lạnh, cảnh đẹp như tranh vẽ\n\n**3. Thái Lan – Bangkok & Pattaya 5N4Đ** (từ 8.990.000 VNĐ)\n- Khởi hành từ TP.HCM, chùa Phật Vàng, tắm biển Pattaya\n- Gần, dễ đi, phù hợp nếu muốn tiết kiệm\n\nAnh/chị dự định đi khoảng thời gian nào và ngân sách khoảng bao nhiêu để em gợi ý ngày khởi hành phù hợp nhất nhé?",
+      "toolsExecuted": [
+        "search_travels",
+        "search_travels"
+      ],
+      "totalTokens": 521,
+      "estimatedCostUsd": 0.00014476,
+      "latencyMs": 17466,
+      "isEscalated": false,
+      "runError": null
+    },
+    {
+      "caseId": "inquiry-004",
+      "category": "tour-inquiry",
+      "attempt": 1,
+      "userMessage": "Tháng 12 đi đâu đẹp?",
+      "passed": true,
+      "failures": [],
+      "responseText": "Dạ em xin thông báo tình hình hiện tại:\n\n**Tháng 12/2026 hiện chưa có lịch khởi hành** cho cả 3 tour trong hệ thống. Các tour đang mở bán có lịch như sau:\n\n- \uD83C\uDDF9\uD83C\uDDED **Thái Lan Bangkok - Pattaya 5N4Đ** — 8.990.000 VNĐ\n  - Đợt 20/01/2027: đã **hết chỗ**\n\n- \uD83C\uDDF0\uD83C\uDDF7 **Hàn Quốc Seoul - Nami 5N4Đ** — 18.990.000 VNĐ\n  - Đợt 10/02/2027: còn **25 chỗ**\n\n- \uD83C\uDDEF\uD83C\uDDF5 **Nhật Bản Tokyo - Kyoto - Phú Sĩ 6N5Đ** — 35.990.000 VNĐ\n  - Đợt 15/03/2027: còn **12 chỗ**\n  - Đợt 05/04/2027: còn **3 chỗ** (sắp hết)\n\nAnh/chị dự định đi khoảng thời gian nào? Em sẽ gợi ý tour phù hợp nhất cho mình nhé!",
+      "toolsExecuted": [
+        "search_travels",
+        "check_departures",
+        "check_departures",
+        "check_departures",
+        "check_departures",
+        "check_departures",
+        "check_departures"
+      ],
+      "totalTokens": 722,
+      "estimatedCostUsd": 0.00019964,
+      "latencyMs": 32653,
+      "isEscalated": false,
+      "runError": null
+    },
+    {
+      "caseId": "inquiry-005",
+      "category": "tour-inquiry",
+      "attempt": 1,
+      "userMessage": "Mình muốn tư vấn tour Hàn Quốc cho gia đình 4 người",
+      "passed": true,
+      "failures": [],
+      "responseText": "Dạ em chào anh/chị! Em tìm thấy 1 tour Hàn Quốc phù hợp cho gia đình:\n\n**\uD83C\uDDF0\uD83C\uDDF7 Hàn Quốc Mùa Thu Seoul - Nami 5N4Đ**\n- Khởi hành từ: Hà Nội\n- Thời gian: 5 ngày 4 đêm\n- Giá từ: 18.990.000 VNĐ/người\n- Điểm nổi bật: lá phong mùa thu, đảo Nami, công viên Everland\n\nAnh/chị cho em biết thêm:\n- Dự kiến đi vào khoảng thời gian nào?\n- Trong 4 người có trẻ em không, độ tuổi bao nhiêu?\n\nEm sẽ kiểm tra ngày khởi hành và giá phù hợp nhất cho gia đình mình nhé!",
+      "toolsExecuted": [
+        "search_travels"
+      ],
+      "totalTokens": 327,
+      "estimatedCostUsd": 0.00009044,
+      "latencyMs": 15958,
+      "isEscalated": false,
+      "runError": null
+    }
+  ]
+}

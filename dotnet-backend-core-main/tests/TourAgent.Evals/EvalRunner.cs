@@ -143,11 +143,27 @@ public sealed class EvalRunner
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            var detail = $"{exception.GetType().Name}: {exception.Message}";
+            var detail = FormatExceptionDetail(exception);
             return new EvalCaseResult(
                 evalCase.Id, evalCase.Category, attempt, evalCase.UserMessage, false, [$"Lỗi khi chạy case: {detail}"],
                 string.Empty, [], 0, 0m, 0, false, detail);
         }
+    }
+
+    /// <summary>
+    /// Ghép thông điệp của ngoại lệ chính cùng toàn bộ <c>InnerException</c> (nếu có) để không che mất lỗi gốc.
+    /// </summary>
+    /// <param name="exception">Ngoại lệ phát sinh khi chạy case.</param>
+    /// <returns>Chuỗi mô tả đầy đủ các lớp ngoại lệ.</returns>
+    private static string FormatExceptionDetail(Exception exception)
+    {
+        var messages = new List<string>();
+        for (var current = exception; current is not null; current = current.InnerException)
+        {
+            messages.Add($"{current.GetType().Name}: {current.Message}");
+        }
+
+        return string.Join(" --> ", messages);
     }
 
     /// <summary>
