@@ -19,10 +19,10 @@ Mở **Supabase SQL Editor**, chạy theo thứ tự:
 - Đọc `llm_settings` trực tiếp từ bảng `public.system_settings` (chỉ đọc).
 
 ```powershell
-# Chạy toàn bộ 36 cases (6 nhóm + admin-write)
+# Chạy toàn bộ 40 cases (7 nhóm + admin-write)
 dotnet run --project dotnet-backend-core-main/tests/TourAgent.Evals
 
-# Chỉ chạy 1 nhóm (price-lookup, policy, hallucination, out-of-scope, lead-capture, security, admin-write)
+# Chỉ chạy 1 nhóm (price-lookup, policy, hallucination, out-of-scope, tour-inquiry, lead-capture, security, admin-write)
 dotnet run --project dotnet-backend-core-main/tests/TourAgent.Evals -- --category security
 
 # Chạy 1 case cụ thể và lặp 3 lần để đo độ ổn định (flakiness)
