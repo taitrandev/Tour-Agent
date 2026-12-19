@@ -79,6 +79,7 @@ public static class DependencyInjection
         // Đăng ký các Agent Tools phục vụ AI tư vấn tour và AI Commander điều hành
         services.AddScoped<Agent.Contracts.IAgentTool, Agent.Tools.SearchTravelsTool>();
         services.AddScoped<Agent.Contracts.IAgentTool, Agent.Tools.CheckDeparturesTool>();
+        services.AddScoped<Agent.Contracts.IAgentTool, Agent.Tools.GetChildPriceTool>();
         services.AddScoped<Agent.Contracts.IAgentTool, Agent.Tools.GetTravelItineraryTool>();
         services.AddScoped<Agent.Contracts.IAgentTool, Agent.Tools.GetTravelPoliciesTool>();
         services.AddScoped<Agent.Contracts.IAgentTool, Agent.Tools.EscalateToHumanTool>();

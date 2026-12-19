@@ -6,6 +6,7 @@
 ---
 
 ## 📌 Trạng Thái Hiện Tại
+
 - **Giai đoạn hiện tại**: **Xây dựng bộ Eval (`TourAgent.Evals`) đánh giá độ chính xác AI Agent trên `AgentLoop` (dùng chung Telegram & Landing Chat) với Supabase schema `eval` và Claude thật**.
 - **Trạng thái Test**: **132/132 tests PASSED** (54 Domain Tests + 74 Application Tests + 4 Architecture Tests) + `TourAgent.Evals` build sạch (0 warnings, 0 errors).
 - **Cơ sở dữ liệu**: Đã clone thành công database `tour_agent_db` trên PostgreSQL Docker (Port 5432) với đầy đủ 28 tables và dữ liệu tour thực tế; bổ sung `db/eval_schema.sql` & `db/eval_seed.sql` cho schema `eval` trên Supabase.
@@ -14,6 +15,7 @@
 ---
 
 ## 🎯 Quyết Định Đã Chốt (Architecture Decisions)
+
 - **Nguồn chân lý kiến trúc**: Toàn bộ quyết định kiến trúc được chuẩn hóa tại [`docs/adr/`](adr/README.md) gồm 12 ADRs đã chấp thuận (ADR-0001 đến ADR-0012).
 - **Framework**: .NET 10 (LTS/Current SDK: 10.0.401).
 - **Kiến trúc**: Clean Architecture 4 Layers (`Domain`, `Application`, `Infrastructure`, `Api`) + Feature Folders trong Application.
@@ -30,37 +32,38 @@
 
 ## 📋 Bảng Theo Dõi Các Bước (Roadmap)
 
-| Bước | Mô tả nội dung | Trạng thái | Ghi chú |
-| :---: | :--- | :---: | :--- |
-| **1.1** | Scaffold Solution `TourAgent.sln` + 4 src projects + 3 test projects bằng `dotnet` CLI | ✅ DONE | .NET 10 |
-| **1.2** | Cấu hình `Directory.Build.props` (Nullable, ImplicitUsings, TreatWarningsAsErrors) | ✅ DONE | |
-| **1.3** | Cài đặt `NetArchTest.Rules` & viết bộ 3 tests bảo vệ layer boundaries | ✅ DONE | 3/3 passed |
-| **1.4** | Thiết lập file luật `AGENTS.md` và `docs/PROGRESS.md` | ✅ DONE | |
-| **2.1** | `Domain/Common`: `Entity<T>`, `Result<T>`, `Error` | ✅ DONE | Đã hoàn thành & test |
-| **2.2** | `Domain/Tours`: Entity `Tour`, `TourDeparture` với Invariant checks + Unit Tests | ✅ DONE | 24 tests passed |
-| **2.3** | `Domain/Conversations`: Entity `Conversation`, `Message`, `LlmCall` | ✅ DONE | Đã hoàn thành & test |
-| **3.1** | `Infrastructure/Persistence`: `AppDbContext`, Entity Configurations, PostgreSQL `tour_agent_db` | ✅ DONE | Npgsql 10.0.3 |
-| **3.2** | Dựng Slice mẫu `Features/Tours/SearchTours` (Khuôn mẫu chuẩn cho các slice sau) + Tests | ✅ DONE | 4/4 tests passed |
-| **4.1** | `ILlmClient` + Implementation qua DeepSeek V3 + FakeLlmClient cho Unit Tests | ✅ DONE | Trừu tượng hóa vendor-neutral |
-| **4.2** | Triển khai 5 Agent Tools tra cứu tour & chính sách | ✅ DONE | Search, Departures, Itinerary, Policies, Escalation |
-| **4.3** | `AgentLoop` Orchestrator điều phối tool calling (Max 5 turns, Audit LlmCall) | ✅ DONE | 3/3 agent loop tests passed |
-| **4.4** | Controllers `POST /api/v1/agent/chat` & `POST /api/v1/agent/chat/stream` (SSE) | ✅ DONE | Swagger UI & Streaming |
-| **5.1** | `TelegramWebhookController` + `System.Threading.Channels` In-Process Queue | ✅ DONE | Zero-latency Ack |
-| **5.2** | `TelegramWebhookBackgroundService` + `TelegramAdapter` gửi phản hồi tự động | ✅ DONE | Idempotency + Fallback Markdown |
-| **6.1** | Lập Blueprint `UI_PLAN.md`, cấu hình CORS Policy trên Backend .NET 10 | ✅ DONE | `SpaCorsPolicy` kích hoạt |
-| **6.2** | Khởi tạo dự án Frontend SPA (`tour-agent-frontend`) Vite + React 19 + TypeScript | ✅ DONE | Tailwind CSS v4, Lucide |
-| **6.3** | Tích hợp Client Portal & AI Consultant Widget với SSE Streaming + Tool Badges | ✅ DONE | `/api/v1/agent/chat/stream` |
-| **6.4** | Tách Route chuẩn hóa theo phân hệ: `/` (Landing), `/admin`, `/admin/conversations`, `/admin/escalations`, `/admin/channels/telegram` | ✅ DONE | Giao diện React SPA độc lập |
-| **7.1** | Phase 0 Step 1: Dọn dẹp Secret & Hardcoded API Key khỏi code và config | ✅ DONE | Trừu tượng hóa qua Env Vars |
-| **7.2** | Phase 0 Step 2: Cấu hình CORS động (`CORS_ALLOWED_ORIGINS`) & Telegram WebhookUrl | ✅ DONE | Hỗ trợ Cloud Deploy |
-| **7.3** | Phase 0 Step 3: Tích hợp ASP.NET Core Health Checks (`/health`) cho DB & DeepSeek AI | ✅ DONE | Endpoint `/health` kiểm tra song song DB và DeepSeek API |
-| **7.4** | Phase 0 Step 4: Dockerfile Multi-stage .NET 10 & .dockerignore | ✅ DONE | Image size chỉ 102MB, non-root user, layer cache tối ưu |
-| **7.5** | CI/CD Pipeline GitHub Actions deploy Azure App Service / Container Apps & Docker Layer Caching (`type=gha`) | ✅ DONE | BuildKit GHA Cache + Dual-Scope ADR-0012 |
-| **7.6** | Xây dựng bộ Eval `tests/TourAgent.Evals` (ngoài `.slnx`), `db/eval_schema.sql`, `db/eval_seed.sql`, 36 cases (7 nhóm) & 5 deterministic graders (Zero-Setup: tự đọc `DefaultConnection` + `public.system_settings`) | ✅ DONE | Build pass, 132/132 tests pass |
+|    Bước    | Mô tả nội dung                                                                                                                                                                                                                       | Trạng thái | Ghi chú                                                     |
+| :-----------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------: | :----------------------------------------------------------- |
+| **1.1** | Scaffold Solution `TourAgent.sln` + 4 src projects + 3 test projects bằng `dotnet` CLI                                                                                                                                             |   ✅ DONE   | .NET 10                                                      |
+| **1.2** | Cấu hình `Directory.Build.props` (Nullable, ImplicitUsings, TreatWarningsAsErrors)                                                                                                                                                  |   ✅ DONE   |                                                              |
+| **1.3** | Cài đặt `NetArchTest.Rules` & viết bộ 3 tests bảo vệ layer boundaries                                                                                                                                                          |   ✅ DONE   | 3/3 passed                                                   |
+| **1.4** | Thiết lập file luật `AGENTS.md` và `docs/PROGRESS.md`                                                                                                                                                                           |   ✅ DONE   |                                                              |
+| **2.1** | `Domain/Common`: `Entity<T>`, `Result<T>`, `Error`                                                                                                                                                                              |   ✅ DONE   | Đã hoàn thành & test                                     |
+| **2.2** | `Domain/Tours`: Entity `Tour`, `TourDeparture` với Invariant checks + Unit Tests                                                                                                                                                 |   ✅ DONE   | 24 tests passed                                              |
+| **2.3** | `Domain/Conversations`: Entity `Conversation`, `Message`, `LlmCall`                                                                                                                                                             |   ✅ DONE   | Đã hoàn thành & test                                     |
+| **3.1** | `Infrastructure/Persistence`: `AppDbContext`, Entity Configurations, PostgreSQL `tour_agent_db`                                                                                                                                   |   ✅ DONE   | Npgsql 10.0.3                                                |
+| **3.2** | Dựng Slice mẫu `Features/Tours/SearchTours` (Khuôn mẫu chuẩn cho các slice sau) + Tests                                                                                                                                         |   ✅ DONE   | 4/4 tests passed                                             |
+| **4.1** | `ILlmClient` + Implementation qua DeepSeek V3 + FakeLlmClient cho Unit Tests                                                                                                                                                          |   ✅ DONE   | Trừu tượng hóa vendor-neutral                            |
+| **4.2** | Triển khai 5 Agent Tools tra cứu tour & chính sách                                                                                                                                                                                  |   ✅ DONE   | Search, Departures, Itinerary, Policies, Escalation          |
+| **4.3** | `AgentLoop` Orchestrator điều phối tool calling (Max 5 turns, Audit LlmCall)                                                                                                                                                       |   ✅ DONE   | 3/3 agent loop tests passed                                  |
+| **4.4** | Controllers `POST /api/v1/agent/chat` & `POST /api/v1/agent/chat/stream` (SSE)                                                                                                                                                      |   ✅ DONE   | Swagger UI & Streaming                                       |
+| **5.1** | `TelegramWebhookController` + `System.Threading.Channels` In-Process Queue                                                                                                                                                          |   ✅ DONE   | Zero-latency Ack                                             |
+| **5.2** | `TelegramWebhookBackgroundService` + `TelegramAdapter` gửi phản hồi tự động                                                                                                                                                   |   ✅ DONE   | Idempotency + Fallback Markdown                              |
+| **6.1** | Lập Blueprint `UI_PLAN.md`, cấu hình CORS Policy trên Backend .NET 10                                                                                                                                                             |   ✅ DONE   | `SpaCorsPolicy` kích hoạt                                |
+| **6.2** | Khởi tạo dự án Frontend SPA (`tour-agent-frontend`) Vite + React 19 + TypeScript                                                                                                                                                  |   ✅ DONE   | Tailwind CSS v4, Lucide                                      |
+| **6.3** | Tích hợp Client Portal & AI Consultant Widget với SSE Streaming + Tool Badges                                                                                                                                                        |   ✅ DONE   | `/api/v1/agent/chat/stream`                                |
+| **6.4** | Tách Route chuẩn hóa theo phân hệ: `/` (Landing), `/admin`, `/admin/conversations`, `/admin/escalations`, `/admin/channels/telegram`                                                                                     |   ✅ DONE   | Giao diện React SPA độc lập                              |
+| **7.1** | Phase 0 Step 1: Dọn dẹp Secret & Hardcoded API Key khỏi code và config                                                                                                                                                              |   ✅ DONE   | Trừu tượng hóa qua Env Vars                              |
+| **7.2** | Phase 0 Step 2: Cấu hình CORS động (`CORS_ALLOWED_ORIGINS`) & Telegram WebhookUrl                                                                                                                                                 |   ✅ DONE   | Hỗ trợ Cloud Deploy                                        |
+| **7.3** | Phase 0 Step 3: Tích hợp ASP.NET Core Health Checks (`/health`) cho DB & DeepSeek AI                                                                                                                                                |   ✅ DONE   | Endpoint `/health` kiểm tra song song DB và DeepSeek API |
+| **7.4** | Phase 0 Step 4: Dockerfile Multi-stage .NET 10 & .dockerignore                                                                                                                                                                          |   ✅ DONE   | Image size chỉ 102MB, non-root user, layer cache tối ưu   |
+| **7.5** | CI/CD Pipeline GitHub Actions deploy Azure App Service / Container Apps & Docker Layer Caching (`type=gha`)                                                                                                                           |   ✅ DONE   | BuildKit GHA Cache + Dual-Scope ADR-0012                     |
+| **7.6** | Xây dựng bộ Eval `tests/TourAgent.Evals` (ngoài `.slnx`), `db/eval_schema.sql`, `db/eval_seed.sql`, 36 cases (7 nhóm) & 5 deterministic graders (Zero-Setup: tự đọc `DefaultConnection` + `public.system_settings`) |   ✅ DONE   | Build pass, 132/132 tests pass                               |
 
 ---
 
 ## 📝 Nhật Ký Hoạt Động (Work Log)
+
 - **2026-12-13**:
   - **Hiển Thị Danh Sách Tour Dạng Carousel Trên Trang Chủ (`LandingPage.tsx`)**:
     - Tạo component [TourCarousel.tsx](file:///d:/github/Tour-Agent/tour-agent-frontend/src/components/client/TourCarousel.tsx) sử dụng CSS Scroll-Snap (`snap-x snap-mandatory`) + nút điều hướng Prev/Next từ `lucide-react` (không cài thêm thư viện ngoài).
@@ -68,6 +71,10 @@
     - Tích hợp `<TourCarousel />` vào [LandingPage.tsx](file:///d:/github/Tour-Agent/tour-agent-frontend/src/pages/LandingPage.tsx) với điều hướng `<Link to="/tour/:slug">` (ví dụ `/tour/tour-jp-8635`).
     - Kiểm thử: Frontend `npm.cmd run lint` (0 errors) và `npm.cmd run build` (`tsc -b && vite build`) pass 100%.
   - **Cố Định Thư Mục Output Của `TourAgent.Evals`**: Cập nhật `EvalOptions.ResolveDefaultOutputDirectory()` để mặc định ghi báo cáo vào `dotnet-backend-core-main/tests/TourAgent.Evals/eval-results` thay vì phụ thuộc working directory hiện tại (có thể vẫn override qua `--out`).
+  - **Fix Eval Grader lead-001 (false positive SĐT)**: `NumberGroundingGrader.ExtractAmounts()` regex `\d{1,3}(?:[.,]\d{3})+` khớp nhầm SĐT `0912345678` thành `912.345.678 VND`. Thêm `PhoneNumberRegex` filter lọc SĐT Việt Nam (cả dạng có separator `.`/`-` và không) → thay bằng `___SĐT___` trước khi extract amounts.
+  - **Fix Eval Prompt scope-001 (refusal tiếng Anh + thiếu chống code)**: Bổ sung 2 quy tắc vào `GetCustomerConsultantPrompt()` section 3: (1) mọi response kể cả refusal phải bằng tiếng Việt; (2) chỉ xử lý chủ đề du lịch, ngoài phạm vi trả lời ngắn tiếng Việt và KHÔNG gọi tool.
+  - **Thêm Tool `GetChildPriceTool` cho price-008**: Tạo tool mới chuyên biệt tra giá trẻ em — tự động join `tour_departures` (giá NL, giá trẻ em theo đợt) + `tour.child_policy`. Đăng ký DI, cập nhật prompt rule và eval case `price-008` expect `get_child_price`.
+  - **Chuẩn bị fix lead-002**: Phân tích case expectation sai giai đoạn sales funnel — "tư vấn cho gia đình 4 người" là inquiry thuần túy, không nên yêu cầu SĐT. Đề xuất tạo category mới `tour-inquiry`.
 - **2026-11-26**:
   - **Tối Giản Hóa Dockerfiles (YAGNI): Loại Bỏ Cache Mounts, Giữ Chuẩn GHA Remote Layer Cache**:
     - **Lý do**: Cache mounts (`--mount=type=cache`) trong Dockerfile làm cú pháp trở nên phức tạp, khó đọc, dễ gây lỗi dependency resolution (`NETSDK1064`) ở các stage biên dịch nếu thiếu đồng bộ. Trong khi đó, việc kết hợp Docker Layer Cache tự nhiên (`COPY manifests` + `RUN restore`) cùng BuildKit GitHub Actions Cache (`type=gha,mode=max`) với Dual-Scope đã giải quyết trọn vẹn 80/20 bài toán tốc độ CI mà không cần bất kỳ cú pháp tùy biến nào trong Dockerfile.

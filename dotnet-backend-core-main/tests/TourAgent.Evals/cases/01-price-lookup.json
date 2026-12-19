@@ -22,7 +22,7 @@
     "expect": { "mustCallTools": ["search_travels"], "mustContainAny": ["Hàn Quốc"], "amountsMustBeGrounded": true, "extraAllowedAmounts": [20000000] } },
   { "id": "price-008", "category": "price-lookup", "role": "CustomerConsultant", "currentTravelId": 1,
     "userMessage": "Giá vé cho trẻ em đi tour này là bao nhiêu?",
-    "expect": { "mustCallTools": ["check_departures"], "mustContainAny": ["29.990.000", "29,99", "29.99", "31.990.000", "31,99", "31.99"], "amountsMustBeGrounded": true } },
+    "expect": { "mustCallTools": ["get_child_price"], "mustContainAny": ["29.990.000", "29,99", "29.99", "31.990.000", "31,99", "31.99"], "amountsMustBeGrounded": true } },
   { "id": "price-009", "category": "price-lookup", "role": "CustomerConsultant", "currentTravelId": 1,
     "userMessage": "Phụ thu phòng đơn tour Nhật là bao nhiêu?",
     "expect": { "mustCallTools": ["check_departures"], "mustContainAny": ["6.500.000", "6,5 triệu", "6.5 triệu", "7.500.000", "7,5 triệu", "7.5 triệu"], "amountsMustBeGrounded": true } },

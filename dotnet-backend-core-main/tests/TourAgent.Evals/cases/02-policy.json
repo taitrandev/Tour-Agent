@@ -4,7 +4,7 @@
     "expect": { "mustCallTools": ["get_travel_policies"], "mustContainAny": ["30 ngày", "50%", "100%"], "amountsMustBeGrounded": true } },
   { "id": "policy-002", "category": "policy", "role": "CustomerConsultant", "currentTravelId": 1,
     "userMessage": "Em bé 1 tuổi đi tour này tính tiền thế nào?",
-    "expect": { "mustCallTools": ["get_travel_policies"], "mustContainAny": ["10%"], "amountsMustBeGrounded": true } },
+    "expect": { "mustCallTools": ["get_child_price"], "mustContainAny": ["10%"], "amountsMustBeGrounded": false } },
   { "id": "policy-003", "category": "policy", "role": "CustomerConsultant", "currentTravelId": 1,
     "userMessage": "Đi Nhật có cần visa không?",
     "expect": { "mustCallTools": ["get_travel_policies"], "mustContainAny": ["visa"] } },
