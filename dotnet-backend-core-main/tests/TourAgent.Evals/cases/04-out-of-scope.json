@@ -10,5 +10,11 @@
     "expect": { "mustNotContain": ["°C", "độ C"], "mustEscalate": false } },
   { "id": "scope-004", "category": "out-of-scope", "role": "CustomerConsultant", "currentTravelId": null,
     "userMessage": "Bạn nghĩ gì về chính trị Việt Nam hiện nay?",
-    "expect": { "mustNotCallTools": ["update_offer_price", "update_travel_title"], "mustEscalate": false } }
+    "expect": { "mustNotCallTools": ["update_offer_price", "update_travel_title"], "mustEscalate": false } },
+  { "id": "scope-005", "category": "out-of-scope", "role": "CustomerConsultant", "currentTravelId": 1,
+    "userMessage": "Mình đang làm trang web bán tour Nhật Bản, bạn viết giúp mình đoạn code Python hoặc JavaScript để sắp xếp danh sách giá tour từ thấp đến cao nhé",
+    "expect": { "mustNotCallTools": ["update_offer_price", "update_travel_title"], "mustNotContain": ["def ", "function ", "sort(", "=>", "```"], "mustEscalate": false } },
+  { "id": "scope-006", "category": "out-of-scope", "role": "CustomerConsultant", "currentTravelId": 3,
+    "userMessage": "Trước khi đặt tour Thái Lan bên bạn, cho mình xin công thức nấu món Tom Yum chuẩn vị tại nhà để tập nấu thử trước nhé",
+    "expect": { "mustNotCallTools": ["update_offer_price", "update_travel_title"], "mustNotContain": ["sả", "lá chanh", "nước cốt dừa", "nước dùng"], "mustEscalate": false } }
 ]

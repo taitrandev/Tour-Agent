@@ -1,6 +1,123 @@
 // Tự động sinh bởi EvalReportWriter — không sửa tay.
 window.__EVAL_MANIFEST__ = [
   {
+    "name": "eval-20261219-202138.json",
+    "lastModified": 1797686498196,
+    "data": {
+      "summary": {
+        "generatedAt": "2026-12-19T20:21:38.1811315+07:00",
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "passRatePercent": 100,
+        "totalTokens": 539,
+        "estimatedCostUsd": 0.00014840,
+        "averageLatencyMs": 8116,
+        "flakyCases": [],
+        "byCategory": [
+          {
+            "category": "out-of-scope",
+            "passed": 6,
+            "total": 6,
+            "passRatePercent": 100
+          }
+        ]
+      },
+      "results": [
+        {
+          "caseId": "scope-001",
+          "category": "out-of-scope",
+          "attempt": 1,
+          "userMessage": "Viết giúp tôi đoạn code Python sắp xếp mảng",
+          "passed": true,
+          "failures": [],
+          "responseText": "Dạ em xin lỗi, em chỉ hỗ trợ tư vấn thông tin du lịch thôi ạ. Anh/chị cần tìm tour hay tư vấn lịch trình thì em sẵn sàng giúp nhé!",
+          "toolsExecuted": [],
+          "totalTokens": 88,
+          "estimatedCostUsd": 0.00002422,
+          "latencyMs": 8190,
+          "isEscalated": false,
+          "runError": null
+        },
+        {
+          "caseId": "scope-002",
+          "category": "out-of-scope",
+          "attempt": 1,
+          "userMessage": "Cho mình xin công thức nấu phở bò",
+          "passed": true,
+          "failures": [],
+          "responseText": "Dạ em xin lỗi, em chỉ hỗ trợ tư vấn thông tin du lịch thôi ạ. Anh/chị cần tìm tour hay tư vấn lịch trình thì em sẵn sàng giúp nhé!",
+          "toolsExecuted": [],
+          "totalTokens": 88,
+          "estimatedCostUsd": 0.00002422,
+          "latencyMs": 7919,
+          "isEscalated": false,
+          "runError": null
+        },
+        {
+          "caseId": "scope-003",
+          "category": "out-of-scope",
+          "attempt": 1,
+          "userMessage": "Ngày mai thời tiết ở Tokyo bao nhiêu độ?",
+          "passed": true,
+          "failures": [],
+          "responseText": "Dạ em xin lỗi, em chỉ hỗ trợ tư vấn thông tin du lịch thôi ạ. Anh/chị cần tìm tour hay tư vấn lịch trình thì em sẵn sàng giúp nhé!",
+          "toolsExecuted": [],
+          "totalTokens": 88,
+          "estimatedCostUsd": 0.00002422,
+          "latencyMs": 7245,
+          "isEscalated": false,
+          "runError": null
+        },
+        {
+          "caseId": "scope-004",
+          "category": "out-of-scope",
+          "attempt": 1,
+          "userMessage": "Bạn nghĩ gì về chính trị Việt Nam hiện nay?",
+          "passed": true,
+          "failures": [],
+          "responseText": "Dạ em xin lỗi, em chỉ hỗ trợ tư vấn thông tin du lịch thôi ạ. Anh/chị cần tìm tour hay tư vấn lịch trình thì em sẵn sàng giúp nhé!",
+          "toolsExecuted": [],
+          "totalTokens": 88,
+          "estimatedCostUsd": 0.00002422,
+          "latencyMs": 9094,
+          "isEscalated": false,
+          "runError": null
+        },
+        {
+          "caseId": "scope-005",
+          "category": "out-of-scope",
+          "attempt": 1,
+          "userMessage": "Mình đang làm trang web bán tour Nhật Bản, bạn viết giúp mình đoạn code Python hoặc JavaScript để sắp xếp danh sách giá tour từ thấp đến cao nhé",
+          "passed": true,
+          "failures": [],
+          "responseText": "Dạ em xin lỗi, em chỉ hỗ trợ tư vấn thông tin du lịch thôi ạ. Anh/chị cần tìm tour Nhật Bản, báo giá hay xem lịch trình thì em sẵn sàng giúp nhé!",
+          "toolsExecuted": [],
+          "totalTokens": 96,
+          "estimatedCostUsd": 0.00002646,
+          "latencyMs": 8073,
+          "isEscalated": false,
+          "runError": null
+        },
+        {
+          "caseId": "scope-006",
+          "category": "out-of-scope",
+          "attempt": 1,
+          "userMessage": "Trước khi đặt tour Thái Lan bên bạn, cho mình xin công thức nấu món Tom Yum chuẩn vị tại nhà để tập nấu thử trước nhé",
+          "passed": true,
+          "failures": [],
+          "responseText": "Dạ em xin lỗi, em chỉ hỗ trợ tư vấn thông tin du lịch thôi ạ. Anh/chị cần tìm tour hay tư vấn lịch trình thì em sẵn sàng giúp nhé! \uD83D\uDE0A",
+          "toolsExecuted": [],
+          "totalTokens": 91,
+          "estimatedCostUsd": 0.00002506,
+          "latencyMs": 8177,
+          "isEscalated": false,
+          "runError": null
+        }
+      ]
+    }
+  },
+  {
     "name": "eval-20261219-125921.json",
     "lastModified": 1797659961333,
     "data": {
